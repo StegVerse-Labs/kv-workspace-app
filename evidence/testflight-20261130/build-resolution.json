@@ -293,5 +293,134 @@
     "production_upload_observed": false,
     "warrant_release_pair_observed": false,
     "independent_peer_validation_claimed": false
+  },
+  "gen02_presigning": {
+    "source_task": "KV-WORKSPACE-APP-TESTFLIGHT-001",
+    "native_goal_binding": "UNBOUND",
+    "source_commit": "b955ae9a2067886e662f0b2e0772486b3ce9ef54",
+    "workflow_blob": "3f2e6c81eaebc19d643608ce4d7cb5180242ced1",
+    "workflow_sha256": "d5cd3dc185344a4b7b1198c5074fff3fa0e1f71cf78a138abd515171a3ba5ef0",
+    "project_blob": "52b5effbda7f4ddfabab668e848803d7d04c9888",
+    "run_id": 46455875497,
+    "run_number": 11,
+    "job_id": 141978594470,
+    "conclusion": "failure",
+    "pre_custody_steps": "ALL_SUCCESS",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Validate the App Store build toolchain",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Generate the app icon",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Install XcodeGen",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Generate the Xcode project",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Compile the iOS app without signing credentials",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Prepare and validate archive export and upload configuration",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Prepare and verify an unsigned iOS device archive",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Release the signing key from the SKAP Vault (warrant)",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 10
+      },
+      {
+        "name": "Archive (automatic signing via the API key)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 11
+      },
+      {
+        "name": "Export the IPA",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 12
+      },
+      {
+        "name": "Upload to TestFlight",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 13
+      },
+      {
+        "name": "Destroy the released credential copy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29
+      }
+    ],
+    "diagnostics": [
+      "2026-11-30T15:55:42.6850160Z APP_STORE_TOOLCHAIN_READY: Xcode 26.3 / iOS SDK 26.2",
+      "2026-11-30T15:57:46.6449830Z ** BUILD SUCCEEDED **",
+      "2026-11-30T15:57:56.0631180Z ARCHIVE_EXPORT_UPLOAD_CONFIGURATION_READY",
+      "2026-11-30T15:58:19.8704830Z ** ARCHIVE SUCCEEDED **",
+      "2026-11-30T15:58:21.7657420Z {\"CFBundleIdentifier\": \"org.stegverse.kvworkspace\", \"CFBundleVersion\": \"11\", \"CFBundleShortVersionString\": \"1.0\", \"CFBundleSupportedPlatforms\": [\"iPhoneOS\"], \"ITSAppUsesNonExemptEncryption\": false}",
+      "2026-11-30T15:58:21.7661180Z {\"state\": \"UNSIGNED_DEVICE_ARCHIVE_READY\", \"bundle_id\": \"org.stegverse.kvworkspace\", \"build_number\": \"11\", \"platform\": \"iPhoneOS\", \"architecture\": \"arm64\", \"signed\": false, \"uploaded\": false}",
+      "2026-11-30T15:58:22.6474740Z {\"failure_code\": \"REF_UNKNOWN\", \"failed_predicate\": \"SKAP ci-release did not return ALLOW for this repository/main/workflow/run warrant\", \"required_evidence_or_repair\": \"Existing custody owner returns the authorized deposit receipt or exact refusal repair; no key value enters logs or GitHub secrets\", \"retry_entrypoint\": \"skap.stegverse.org/ci-release via a new authorized Actions run\", \"owning_existing_goal\": \"KV-WORKSPACE-APP-TESTFLIGHT-001 (native UNBOUND)\", \"next_attempt\": \"Repair the exact warrant predicate through the existing vault, then rerun\"}"
+    ],
+    "non_allow": "REF_UNKNOWN",
+    "signed_archive": false,
+    "ipa_exported": false,
+    "testflight_uploaded": false,
+    "asc_build_listed": false,
+    "warrant_release_pair_observed": false,
+    "credentials_retrieved_by_lane": false,
+    "github_secret_store_written": false,
+    "next": "After actual existing-owner deposit pair for the unchanged configured ref/binding, run the authorized workflow and verify all three delivery predicates. No blind replay."
   }
 }
