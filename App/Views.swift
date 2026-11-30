@@ -2,6 +2,26 @@ import SwiftUI
 
 private let kvClasses = ["MyKV", "OrgKV", "CompanyKV", "GovKV", "EDUKV"]
 
+// The app supports iOS 16; ContentUnavailableView requires iOS 17.
+private struct NoKVOpenView: View {
+    let systemImage: String
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+            Text("No KV open")
+                .font(.title2.weight(.semibold))
+            Text("Enter a KV first.")
+                .foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.center)
+        .padding()
+    }
+}
+
+
 // MARK: - Enter
 
 struct EnterView: View {
@@ -80,9 +100,7 @@ struct KVView: View {
                         if let output { Section { Text(output) } }
                     }
                 } else {
-                    ContentUnavailableView("No KV open",
-                        systemImage: "archivebox",
-                        description: Text("Enter a KV first."))
+                    NoKVOpenView(systemImage: "archivebox")
                 }
             }
             .navigationTitle("My KV")
@@ -159,9 +177,7 @@ struct ProjectionsView: View {
                         if let output { Section { Text(output) } }
                     }
                 } else {
-                    ContentUnavailableView("No KV open",
-                        systemImage: "eye",
-                        description: Text("Enter a KV first."))
+                    NoKVOpenView(systemImage: "eye")
                 }
             }
             .navigationTitle("Projections")
