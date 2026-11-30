@@ -74,6 +74,16 @@ jobs:
       - name: Generate the Xcode project
         run: xcodegen generate
 
+      - name: Compile the iOS app without signing credentials
+        run: |
+          xcodebuild build \
+            -project KVWorkspace.xcodeproj \
+            -scheme KVWorkspace \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+
       - name: Release the signing key from the SKAP Vault (warrant)
         run: |
           mkdir -p ~/private_keys
@@ -87,10 +97,21 @@ jobs:
             -d '{"credential_ref":"SKAP://ecosystem/apple-asc-api-key"}' \
             > /tmp/release.json
           python3 - <<'PY'
-          import json, os
+          import json, os, re
           d = json.load(open("/tmp/release.json"))
           if d.get("disposition") != "ALLOW":
-              raise SystemExit("VAULT_RELEASE_NON_ALLOW: inspect the run-bound refusal in the SKAP vault chain; no credential copied")
+              code = d.get("failure_code", d.get("reason", d.get("error", "")))
+              if not isinstance(code, str) or not re.fullmatch(r"[A-Z][A-Z0-9_:-]{0,79}", code):
+                  code = "VAULT_RELEASE_NON_ALLOW"
+              print(json.dumps({
+                  "failure_code": code,
+                  "failed_predicate": "SKAP ci-release did not return ALLOW for this repository/main/workflow/run warrant",
+                  "required_evidence_or_repair": "Existing vault owner inspects this run-bound refusal; do not move or redeposit the key",
+                  "retry_entrypoint": "skap.stegverse.org/ci-release via a new authorized Actions run",
+                  "owning_existing_goal": "KV-WORKSPACE-APP-TESTFLIGHT-001 (native UNBOUND)",
+                  "next_attempt": "Repair the exact warrant predicate through the existing vault, then rerun"
+              }))
+              raise SystemExit(1)
           key_id = os.environ["ASC_KEY_ID"]
           path = os.path.expanduser(f"~/private_keys/AuthKey_{key_id}.p8")
           with open(path, "w") as f:
