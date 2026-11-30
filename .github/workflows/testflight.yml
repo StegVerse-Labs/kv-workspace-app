@@ -1,0 +1,146 @@
+# Build, sign, and upload the KV Workspace app to TestFlight.
+#
+# iOS builds require macOS and Xcode, so the build runs here, on a
+# GitHub macOS runner, against the principal's own Apple Developer
+# account. Signing is automatic, driven by an App Store Connect API
+# key.
+#
+# TC/TVC: there are NO secrets in this repo and none in GitHub's
+# secret store. The API key exists only in the SKAP Vault
+# (SKAP://ecosystem/apple-asc-api-key, bound @kv-workspace-ci).
+# Each run, GitHub mints a short-lived OIDC identity token for the
+# run itself -- naming this repo, this branch, and this workflow --
+# and the workflow presents that token to the vault as a warrant.
+# The vault verifies the signature against GitHub's published keys,
+# checks the warrant names exactly what the key is bound to,
+# records the warrant's id so it cannot be replayed, and releases
+# the key for that run only, receipted on the SKAP chain. The
+# values below are identifiers, not secrets, and ride in plain text.
+name: TestFlight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "App/**"
+      - "project.yml"
+      - ".github/workflows/testflight.yml"
+
+env:
+  ASC_KEY_ID: "4NQQ9YJRVV"
+  ASC_ISSUER_ID: "9303fa38-1d84-4329-a24e-00834a08434f"
+  TEAM_ID: "URS8TXPKX5"
+
+jobs:
+  build:
+    runs-on: macos-14
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate the app icon
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          size = 1024
+          img = Image.new("RGB", (size, size), (13, 17, 23))
+          d = ImageDraw.Draw(img)
+          inset = size * 0.07
+          d.ellipse([inset, inset, size - inset, size - inset],
+                    outline=(227, 179, 65), width=max(2, int(size * 0.028)))
+          font = ImageFont.truetype(
+              "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+              if __import__("os").path.exists(
+                  "/System/Library/Fonts/Supplemental/Arial Bold.ttf")
+              else "/System/Library/Fonts/Helvetica.ttc",
+              int(size * 0.34))
+          text = "KV"
+          box = d.textbbox((0, 0), text, font=font)
+          tw, th = box[2] - box[0], box[3] - box[1]
+          d.text(((size - tw) / 2 - box[0], (size - th) / 2 - box[1]),
+                 text, font=font, fill=(230, 237, 243))
+          img.save("App/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
+          print("icon generated")
+          PY
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Release the signing key from the SKAP Vault (warrant)
+        run: |
+          mkdir -p ~/private_keys
+          OIDC=$(curl -s \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=skap-vault-ci" \
+            | python3 -c "import json,sys; print(json.load(sys.stdin)['value'])")
+          curl -s -X POST https://skap.stegverse.org/ci-release \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $OIDC" \
+            -d '{"credential_ref":"SKAP://ecosystem/apple-asc-api-key"}' \
+            > /tmp/release.json
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open("/tmp/release.json"))
+          assert d.get("disposition") == "ALLOW", \
+              f"vault warrant release did not allow: {d}"
+          key_id = os.environ["ASC_KEY_ID"]
+          path = os.path.expanduser(f"~/private_keys/AuthKey_{key_id}.p8")
+          with open(path, "w") as f:
+              f.write(d["value"])
+          os.chmod(path, 0o600)
+          print("signing key released from the vault for this run")
+          PY
+
+      - name: Archive (automatic signing via the API key)
+        run: |
+          xcodebuild archive \
+            -project KVWorkspace.xcodeproj \
+            -scheme KVWorkspace \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/KVWorkspace.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic
+
+      - name: Export the IPA
+        run: |
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$PWD/build/KVWorkspace.xcarchive" \
+            -exportPath "$PWD/build/export" \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Upload to TestFlight
+        run: |
+          xcrun altool --upload-app \
+            -f build/export/KVWorkspace.ipa -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Destroy the released key copy
+        if: always()
+        run: rm -rf ~/private_keys /tmp/release.json
