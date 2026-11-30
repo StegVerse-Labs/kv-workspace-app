@@ -1,0 +1,297 @@
+{
+  "original_failures": [
+    {
+      "job_id": 141698542754,
+      "lines": [
+        "2026-11-30T07:32:03.2619220Z error: externally-managed-environment",
+        "2026-11-30T07:32:03.3002200Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "job_id": 141828425258,
+      "lines": [
+        "2026-11-30T11:50:48.5527300Z error: externally-managed-environment",
+        "2026-11-30T11:50:48.6226200Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ],
+  "first_repair_run": {
+    "id": 46416119307,
+    "job_id": 141839125421,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Generate the app icon",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install XcodeGen",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Generate the Xcode project",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Release the signing key from the SKAP Vault (warrant)",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 6
+      },
+      {
+        "name": "Archive (automatic signing via the API key)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 7
+      },
+      {
+        "name": "Export the IPA",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 8
+      },
+      {
+        "name": "Upload to TestFlight",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 9
+      },
+      {
+        "name": "Destroy the released credential copy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21
+      }
+    ]
+  },
+  "unsigned_compile": {
+    "id": 46416424910,
+    "job_id": 141840171143,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Generate the app icon",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install XcodeGen",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Generate the Xcode project",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Compile the iOS app without signing credentials",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 6
+      },
+      {
+        "name": "Release the signing key from the SKAP Vault (warrant)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 7
+      },
+      {
+        "name": "Archive (automatic signing via the API key)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 8
+      },
+      {
+        "name": "Export the IPA",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 9
+      },
+      {
+        "name": "Upload to TestFlight",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 10
+      },
+      {
+        "name": "Destroy the released credential copy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      }
+    ],
+    "errors": [
+      "2026-11-30T12:14:01.6747840Z /Users/runner/work/kv-workspace-app/kv-workspace-app/App/Views.swift:83:21: error: 'ContentUnavailableView' is only available in iOS 17.0 or newer",
+      "2026-11-30T12:14:01.8056650Z /Users/runner/work/kv-workspace-app/kv-workspace-app/App/Views.swift:83:21: error: 'init(_:systemImage:description:)' is only available in iOS 17.0 or newer",
+      "2026-11-30T12:14:01.9335180Z /Users/runner/work/kv-workspace-app/kv-workspace-app/App/Views.swift:162:21: error: 'ContentUnavailableView' is only available in iOS 17.0 or newer",
+      "2026-11-30T12:14:01.9714210Z /Users/runner/work/kv-workspace-app/kv-workspace-app/App/Views.swift:162:21: error: 'init(_:systemImage:description:)' is only available in iOS 17.0 or newer",
+      "2026-11-30T12:14:02.0781730Z ** BUILD FAILED **"
+    ]
+  },
+  "final_run": {
+    "id": 46416751463,
+    "url": "https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46416751463",
+    "head_sha": "477c2b7d2db9888ec355b65732ca5ab602739597",
+    "job_id": 141841289787,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Generate the app icon",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install XcodeGen",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Generate the Xcode project",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Compile the iOS app without signing credentials",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Release the signing key from the SKAP Vault (warrant)",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 7
+      },
+      {
+        "name": "Archive (automatic signing via the API key)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 8
+      },
+      {
+        "name": "Export the IPA",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 9
+      },
+      {
+        "name": "Upload to TestFlight",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 10
+      },
+      {
+        "name": "Destroy the released credential copy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      }
+    ],
+    "unsigned_compile": "BUILD SUCCEEDED",
+    "failure_code": "REF_UNKNOWN",
+    "signed_archive": "SKIPPED",
+    "ipa_export": "SKIPPED",
+    "testflight_upload": "SKIPPED",
+    "credential_cleanup": "SUCCESS"
+  },
+  "native_registration": {
+    "run_id": 46375133409,
+    "job_id": 141700761079,
+    "actual_failure_code": "CANONICAL_RECORD_SCHEMA_INVALID",
+    "previous_monitor_diagnosis": "REGISTRATION_NOT_APPLIED",
+    "actual_code_controls": true
+  },
+  "boundaries": {
+    "native_goal": "UNBOUND",
+    "native_claim_ref": null,
+    "native_fence_ref": null,
+    "projection_only": true,
+    "signing_credential_read_by_session": false,
+    "github_secret_store_written": false,
+    "production_upload_observed": false,
+    "warrant_release_pair_observed": false,
+    "independent_peer_validation_claimed": false
+  }
+}
