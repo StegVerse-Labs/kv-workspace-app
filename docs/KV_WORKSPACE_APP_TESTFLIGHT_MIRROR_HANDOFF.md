@@ -79,3 +79,7 @@ retry_entrypoint: A new authorized testflight.yml run only after actual deposit-
 owning_existing_goal: source KV-WORKSPACE-APP-TESTFLIGHT-001, native UNBOUND; existing Registry owner also retains registration schema/adoption work
 next_attempt: Existing custody owner returns deposit-pair evidence; a capable workflow lane claims only the remaining signing/delivery steps, preserves tested pre-signing source and records actual run+listing+release pair
 Current source checkout will be literally released on the original GEN02 thread and registered home after final readbacks. This partial discharge does not hold a signing claim. Owner interventions:0. Four actionable watches unchanged.
+
+
+## P8 literal source release
+CODEX-P8-PRESIGNING-20261130 ACTUALLY RELEASED on original GEN02 thread doco.gU2gNK7uZZra48dexxsxLw, literal reply doco.6UG09LcNMtsEzbXKMe5uxw, fresh exact comments readback. Pre-key preparation is discharged; full signed TestFlight delivery remains open at expected REF_UNKNOWN pending GEN02's named owner deposit pair. No retained signing/native/singleton claim. The next delivery lane must claim the remaining work after actual deposit-pair evidence; do not repeat the proven pre-signing changes or infer a listing from an unsigned archive.
