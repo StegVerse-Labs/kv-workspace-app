@@ -175,7 +175,7 @@ jobs:
                   or "iPhoneOS" not in info.get("CFBundleSupportedPlatforms", [])
                   or info.get("ITSAppUsesNonExemptEncryption") is not False):
               raise SystemExit("UNSIGNED_ARCHIVE_PRODUCT_IDENTITY_MISMATCH")
-          subprocess.run(["lipo", "-verify_arch", "arm64", str(app / info["CFBundleExecutable"])], check=True)
+          subprocess.run(["lipo", str(app / info["CFBundleExecutable"]), "-verify_arch", "arm64"], check=True)
           print(json.dumps({"state": "UNSIGNED_DEVICE_ARCHIVE_READY",
                             "bundle_id": info["CFBundleIdentifier"],
                             "build_number": info["CFBundleVersion"],
