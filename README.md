@@ -60,3 +60,9 @@ is claimed.
 Source task KV-WORKSPACE-APP-TESTFLIGHT-001 remains UNBOUND in the native Task
 Registry at G353. Its existing registration proposal requires the Registry
 owner's actual adoption; no native Goal/COSV, lease or completion is inferred.
+
+GEN02 final observation: run46455875497 passes every pre-custody step, including
+unsigned arm64 device archive/build11 and configuration checks. Vault REF_UNKNOWN
+then stops signing; signed archive/export/upload are skipped and cleanup succeeds.
+Overall run is FAILURE. Resume signing only after the actual existing-owner
+deposit receipt; do not repeat successful pre-signing work or infer distribution.
