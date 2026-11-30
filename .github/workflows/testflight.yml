@@ -28,6 +28,7 @@ on:
       - ".github/workflows/testflight.yml"
 
 env:
+  DEVELOPER_DIR: "/Applications/Xcode_26.3.app/Contents/Developer"
   ASC_KEY_ID: "4NQQ9YJRVV"
   ASC_ISSUER_ID: "9303fa38-1d84-4329-a24e-00834a08434f"
   TEAM_ID: "URS8TXPKX5"
@@ -40,6 +41,19 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validate the App Store build toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 - <<'PY'
+          import subprocess
+          xcode = subprocess.check_output(["xcodebuild", "-version"], text=True).splitlines()[0].split()[1]
+          sdk = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"], text=True).strip()
+          if int(xcode.split(".")[0]) < 26 or int(sdk.split(".")[0]) < 26:
+              raise SystemExit("APP_STORE_TOOLCHAIN_MINIMUM_NOT_MET")
+          print("APP_STORE_TOOLCHAIN_READY: Xcode " + xcode + " / iOS SDK " + sdk)
+          PY
 
       - name: Generate the app icon
         run: |
@@ -155,9 +169,11 @@ jobs:
               raise SystemExit("UNSIGNED_ARCHIVE_APP_NOT_UNIQUE")
           app = apps[0]
           info = plistlib.loads((app / "Info.plist").read_bytes())
+          print(json.dumps({k: info.get(k) for k in ["CFBundleIdentifier", "CFBundleVersion", "CFBundleShortVersionString", "CFBundleSupportedPlatforms", "ITSAppUsesNonExemptEncryption"]}))
           if (info.get("CFBundleIdentifier") != "org.stegverse.kvworkspace"
                   or str(info.get("CFBundleVersion")) != os.environ["GITHUB_RUN_NUMBER"]
-                  or "iPhoneOS" not in info.get("CFBundleSupportedPlatforms", [])):
+                  or "iPhoneOS" not in info.get("CFBundleSupportedPlatforms", [])
+                  or info.get("ITSAppUsesNonExemptEncryption") is not False):
               raise SystemExit("UNSIGNED_ARCHIVE_PRODUCT_IDENTITY_MISMATCH")
           subprocess.run(["lipo", "-verify_arch", "arm64", str(app / info["CFBundleExecutable"])], check=True)
           print(json.dumps({"state": "UNSIGNED_DEVICE_ARCHIVE_READY",
