@@ -144,7 +144,7 @@ jobs:
                   or s["PRODUCT_NAME"] != "KVWorkspace"):
               raise SystemExit("ARCHIVE_IDENTITY_CONFIGURATION_MISMATCH")
           help_text = Path(os.environ["RUNNER_TEMP"], "kv-altool-help.txt").read_text()
-          required = ["--upload-app", "--type", "--file", "--apiKey", "--apiIssuer"]
+          required = ["--upload-app", "--platform", "--file", "--api-key", "--api-issuer"]
           missing = [flag for flag in required if flag not in help_text]
           if missing:
               print(help_text)
@@ -247,10 +247,10 @@ jobs:
       - name: Upload to TestFlight
         run: |
           xcrun altool --upload-app \
-            --type ios \
+            --platform ios \
             --file "$PWD/build/export/KVWorkspace.ipa" \
-            --apiKey "$ASC_KEY_ID" \
-            --apiIssuer "$ASC_ISSUER_ID"
+            --api-key "$ASC_KEY_ID" \
+            --api-issuer "$ASC_ISSUER_ID"
 
       - name: Destroy the released credential copy
         if: always()
