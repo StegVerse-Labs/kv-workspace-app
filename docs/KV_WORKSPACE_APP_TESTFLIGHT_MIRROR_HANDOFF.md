@@ -34,3 +34,18 @@ Manual Work: None. Owner interventions:0. Preserve parent20/20 decomposition and
 
 ## Current remainder
 Source task remains IN_PROGRESS under original P7 checkout; no TestFlight success/build listing/warrant-release pair is claimed. Complete the compatibility build, retain its actual refusal or success, and return any vault-owned predicate to the existing coordinator/vault owner without principal hand-run work. This app handoff and registered CODEX home retain the claim; no unregistered pairing surface used.
+
+## Final observed build frontier — 2026-11-30
+Run [46416751463](https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46416751463), exact source477c2b7d2db9888ec355b65732ca5ab602739597/job141841289787: icon/XcodeGen/project generation and unsigned iOS Simulator compile SUCCESS (BUILD SUCCEEDED). Safe warrant refusal is exactly REF_UNKNOWN. Signed archive/export/upload are SKIPPED; always-run credential cleanup SUCCESS. This is real native unsigned compilation, not a signed archive, TestFlight upload/listing, warrant ALLOW or native Goal completion.
+Structured evidence: evidence/testflight-20261130/build-resolution.json. No GitHub secret store/source/artifact/log credential material added by this lane; no signing key value retrieved by this session. No successful warrant release pair observed. Retry only after the exact existing credential reference is resolved by the existing vault owner; no blind run replay or key redeposit.
+
+Vault remainder:
+failure_code: REF_UNKNOWN
+failed_predicate: existing /ci-release resolves credential_ref SKAP://ecosystem/apple-asc-api-key, binding @kv-workspace-ci, for the run's valid scoped GitHub OIDC warrant
+required_evidence_or_repair: Existing vault owner reconciles this caller contract against the current governed stored reference/alias and component binding, fixes the reference resolution through its established custody process, and retains its receipt; do not move the key into GitHub, redeposit it or bypass the warrant door
+retry_entrypoint: existing skap.stegverse.org/ci-release owner plus a new authorized TestFlight run of this unchanged workflow after repair; retain run_id and matching release-pair IDs
+owning_existing_goal: source KV-WORKSPACE-APP-TESTFLIGHT-001, native UNBOUND; no substitute Goal borrowed
+next_attempt: Vault owner returns actual resolution evidence or an actionable narrower refusal; CODEX then resumes signed archive/upload and TestFlight listing verification
+
+Registration remainder: exact failed job141700761079 returns CANONICAL_RECORD_SCHEMA_INVALID, not the monitor's inferred REGISTRATION_NOT_APPLIED. Existing registrar must complete the record's required schema fields and conforming targets/claim/completion/authority shape, remove unsupported properties, reseal the matching scope, declare canonical task.v1 metrics and derive outputs against actual live generation; retain non-authorizing plan/apply/verify evidence and owner adoption. This lane has not applied the protected Registry transition.
+Source work is ready for owner return; original P7 claim is released only by the literal final home/source receipt after all continuation readbacks. Manual Work:None; principal hand-run build resolution is not requested.
