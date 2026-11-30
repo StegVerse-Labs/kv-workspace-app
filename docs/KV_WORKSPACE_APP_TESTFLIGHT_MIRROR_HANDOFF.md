@@ -21,3 +21,16 @@ Use isolated Python for the existing Pillow icon generator; complete the export 
 ## Close
 IN_PROGRESS; no new workflow commit or build success yet at this handoff's first filing.
 Manual Work: None. Owner interventions:0. Preserve parent20/20 decomposition and all four actionable watches.
+
+## P7 actual source repairs and run evidence
+
+- Source workflow cure862261712152d42beb629c5ad85fe341e3a87685: isolated venv for existing Pillow, completed export arguments, restored upload and always-run credential-copy/response cleanup, unique run-number build version; no new dependency or credential store.
+- Run46416119307/job141839125421: icon generation, XcodeGen installation and project generation SUCCESS. SKAP release step non-ALLOW; archive/export/upload SKIPPED. Cleanup SUCCESS. No key copied on the non-ALLOW path and no credential body logged.
+- Workflow successor a32da5fdfd51f93a9300314e232ec6fd32666e1b: compile without signing before the release step, and print a bounded safe six-field refusal instead of a credential-bearing response. Local YAML, all shell steps and embedded Python parse checks PASS.
+- Unsigned run46416424910/job141840171143: first real compile failed with four diagnostics for two ContentUnavailableView calls, available only on iOS17 while this project targets16. Vault release SKIPPED; cleanup SUCCESS.
+- Source cure477c2b7d2db9888ec355b65732ca5ab602739597 replaces the two unavailable views with NoKVOpenView using iOS16 SwiftUI components, preserving the project deployment target and empty-state text. Its actual new macOS run is pending observation.
+- Native registration run46375133409/job141700761079 was read directly: exact refusal CANONICAL_RECORD_SCHEMA_INVALID / make the manifest record conform to schemas/canonical-task-record.schema.json. Prior monitor routing's REGISTRATION_NOT_APPLIED diagnosis is source-reported and is superseded for this exact run by its actual receipt. Existing Registry owner must cure/adopt through the established transition; no native registration executed here.
+- GET vault replay from this execution surface returnedHTTP403; no alternative identity/proxy or custody route attempted. Exact next warrant refusal is to be read from the corrected CI's safe output or the existing vault owner's chain, never by moving/redepositing the key.
+
+## Current remainder
+Source task remains IN_PROGRESS under original P7 checkout; no TestFlight success/build listing/warrant-release pair is claimed. Complete the compatibility build, retain its actual refusal or success, and return any vault-owned predicate to the existing coordinator/vault owner without principal hand-run work. This app handoff and registered CODEX home retain the claim; no unregistered pairing surface used.
