@@ -16,8 +16,10 @@ The existing app record, bundle ID and App Store Connect API key are already
 established. Build resolution is lane work; the principal does not need to
 repeat account setup or hand-run failing build commands.
 
-Each run creates an isolated Python environment for the existing Pillow icon
-generator, generates the Xcode project, obtains its own GitHub OIDC warrant,
+Each run uses the installed Xcode 26.3 / iOS 26.2 SDK, creates an isolated Python
+environment for the existing Pillow icon generator, and generates the Xcode
+project. It compiles for Simulator, checks export/upload configuration, and
+prepares an unsigned arm64 device archive before requesting its GitHub OIDC warrant,
 and presents it to the existing SKAP Vault `/ci-release` door with audience
 `skap-vault-ci`. The vault binds the warrant to this repository, main and
 testflight.yml before releasing the key for that run. The only credential
@@ -42,8 +44,15 @@ compiled the app successfully for the iOS Simulator after the iOS16 empty-state
 cure in commit `477c2b7d2db9888ec355b65732ca5ab602739597`.
 The SKAP release step then refused with `REF_UNKNOWN`; signed archive,
 export and upload were skipped, and credential cleanup passed.
-The existing vault owner must reconcile the configured governed reference;
-the principal is not asked to redeposit a key or hand-run build errors.
+GEN02 supersedes the earlier reference-reconciliation diagnosis: the existing
+custody owner reports the configured reference and its deposit pair are absent.
+The single named owner act is re-depositing the existing .p8 into the existing
+vault with the unchanged reference/binding. Build debugging remains lane work.
+P8 additionally fixes generated version metadata, checks unsigned device archives,
+and selects the current Xcode toolchain and its supported upload options.
+[Run 46455875497](https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46455875497)
+at source b955ae9a2067886e662f0b2e0772486b3ce9ef54 is the current verification run;
+its final verdict is recorded in the current handoff after actual observation.
 [Structured evidence](evidence/testflight-20261130/build-resolution.json).
 No successful signed archive, TestFlight listing, release pair or distribution
 is claimed.
