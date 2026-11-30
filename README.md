@@ -64,10 +64,9 @@ internal tester and install it from the TestFlight app.
 - First compile happens in CI: this package is written and reviewed
   but has not been compiled on this node (iOS builds require macOS;
   this node is Linux). Any first-run fixes land as ordinary commits.
-- Placement: this tree is staged in the coordinator workspace at
-  ~/workspace/kv-workspace-app/native/. Its repo home (proposed:
-  StegVerse-Labs/kv-workspace-app) is a carriage act that follows the
-  principal's word.
+- Placement: this repo (StegVerse-Labs/kv-workspace-app, placed
+  2026-11-30). The coordinator workspace keeps the staging copy at
+  ~/workspace/kv-workspace-app/native/.
 - Android: the same client shape ports to Kotlin/Compose against the
   same API. Android builds and signs on Linux with the principal's
   keystore, sequenced whenever he directs it.
