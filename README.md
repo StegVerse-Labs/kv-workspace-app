@@ -37,8 +37,16 @@ Runner setup succeeded; signing, compilation and export were skipped.
 Commit `862261712152d42beb629c5ad85fe341e3a87685` isolates Python, completes
 the truncated export command, restores the upload step and adds credential-copy
 cleanup. Local YAML, shell and embedded-Python syntax checks pass.
-The new macOS run and TestFlight listing remain to be observed; source checks
-are not evidence of a successful archive, upload or distribution.
+Run [46416751463](https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46416751463)
+compiled the app successfully for the iOS Simulator after the iOS16 empty-state
+cure in commit `477c2b7d2db9888ec355b65732ca5ab602739597`.
+The SKAP release step then refused with `REF_UNKNOWN`; signed archive,
+export and upload were skipped, and credential cleanup passed.
+The existing vault owner must reconcile the configured governed reference;
+the principal is not asked to redeposit a key or hand-run build errors.
+[Structured evidence](evidence/testflight-20261130/build-resolution.json).
+No successful signed archive, TestFlight listing, release pair or distribution
+is claimed.
 
 Source task KV-WORKSPACE-APP-TESTFLIGHT-001 remains UNBOUND in the native Task
 Registry at G353. Its existing registration proposal requires the Registry
