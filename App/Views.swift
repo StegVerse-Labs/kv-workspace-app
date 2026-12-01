@@ -28,7 +28,7 @@ private struct NoKVOpenView: View {
 // connected. Connected is the verification. Not connected, the answer
 // is "Please connect your KV storage location." and nothing opens.
 // This app opens only a personal KV; a name standing over more KVs
-// gets that stated plainly, with Continue or the WorkSpace app.
+// gets that stated plainly, with Continue or the StegWS app.
 
 enum EntryPhase {
     case idle
@@ -70,13 +70,13 @@ struct EnterView: View {
                     }
                 case .multiKV(let personal, let others):
                     Section {
-                        Text("This app opens only a personal KV. Your name also stands over \(others.map(\.kvClass).joined(separator: ", ")). For all of your KVs, use the WorkSpace app.")
+                        Text("This app opens only a personal KV. Your name also stands over \(others.map(\.kvClass).joined(separator: ", ")). For all of your KVs, use the StegWS app.")
                         Button("Continue with your personal KV") { open(personal) }
                         WorkspaceAppButton()
                     }
                 case .noPersonal(let others):
                     Section {
-                        Text("This app opens only a personal KV. Your name stands over \(others.map(\.kvClass).joined(separator: ", ")), which need the WorkSpace app.")
+                        Text("This app opens only a personal KV. Your name stands over \(others.map(\.kvClass).joined(separator: ", ")), which need the StegWS app.")
                         WorkspaceAppButton()
                         Button("Download your KV") { download() }
                     }
@@ -150,11 +150,11 @@ struct EnterView: View {
     }
 }
 
-// MARK: - The WorkSpace app route
+// MARK: - The StegWS app route
 //
-// Checks first whether the WorkSpace app is installed on this
+// Checks first whether the StegWS app is installed on this
 // device: installed, it opens; not installed, it routes to the
-// install - and only once the WorkSpace app's store record exists.
+// install - and only once the StegWS app's store record exists.
 
 struct WorkspaceAppButton: View {
     @State private var note: String?
@@ -165,7 +165,7 @@ struct WorkspaceAppButton: View {
     }
 
     var body: some View {
-        Button(installed ? "Open the WorkSpace app" : "Install the WorkSpace app") { act() }
+        Button(installed ? "Open the StegWS app" : "Install the StegWS app") { act() }
         if let note { Text(note) }
     }
 
@@ -175,7 +175,7 @@ struct WorkspaceAppButton: View {
         } else if let store = KVClient.workspaceStoreURL {
             UIApplication.shared.open(store)
         } else {
-            note = "The WorkSpace app is not installed on this device, and is not available to install yet."
+            note = "The StegWS app is not installed on this device, and is not available to install yet."
         }
     }
 }

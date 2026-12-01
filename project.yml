@@ -58,7 +58,7 @@ targets:
     info:
       path: WorkspaceApp/Info.plist
       properties:
-        CFBundleDisplayName: WorkSpace
+        CFBundleDisplayName: StegWS
         CFBundleName: StegWorkspace
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleShortVersionString: $(MARKETING_VERSION)

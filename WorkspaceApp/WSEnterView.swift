@@ -65,7 +65,7 @@ struct WSEnterView: View {
                 }
                 if let message { Text(message) }
             }
-            .navigationTitle("WorkSpace")
+            .navigationTitle("StegWS")
         }
         .task {
             if handle.isEmpty,

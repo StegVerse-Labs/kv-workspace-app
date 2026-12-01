@@ -20,7 +20,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         case .mykv: return "My KV"
         case .stegva: return "StegVA"
         case .projections: return "Projections"
-        case .workspace: return "WorkSpace"
+        case .workspace: return "StegWS"
         case .stegbrowser: return "StegBrowser"
         case .store: return "KV App Store"
         case .shared: return "Settings & More"
