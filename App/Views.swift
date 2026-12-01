@@ -339,10 +339,9 @@ struct WorkspaceView: View {
     @State private var output: String?
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    if let ws {
+        Form {
+            Section {
+                if let ws {
                         Text("KVs: \(ws.kvs.joined(separator: ", "))")
                         Text("EOS: \(ws.eosStanding ? "standing" : "not born")")
                         Text("Chains: interface \(ws.replay.interface), workspace \(ws.replay.workspace)")
@@ -379,10 +378,8 @@ struct WorkspaceView: View {
                 }
                 if let output { Section { Text(output) } }
             }
-            .navigationTitle("Workspace")
-            .task { await load() }
-            .refreshable { await load() }
-        }
+        .task { await load() }
+        .refreshable { await load() }
     }
 
     private func load() async {

@@ -10,7 +10,7 @@ import SwiftUI
 // stops. The bottom bar minimizes an open app back to the deck.
 
 enum DeckApp: String, CaseIterable, Identifiable {
-    case favs, mykv, stegva, projections, stegbrowser, store, shared
+    case favs, mykv, stegva, projections, workspace, stegbrowser, store, shared
 
     var id: String { rawValue }
 
@@ -20,6 +20,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         case .mykv: return "My KV"
         case .stegva: return "StegVA"
         case .projections: return "Projections"
+        case .workspace: return "WorkSpace"
         case .stegbrowser: return "StegBrowser"
         case .store: return "KV App Store"
         case .shared: return "Settings & More"
@@ -32,6 +33,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         case .mykv: return "archivebox"
         case .stegva: return "sparkles"
         case .projections: return "eye"
+        case .workspace: return "point.3.connected.trianglepath.dotted"
         case .stegbrowser: return "globe"
         case .store: return "bag"
         case .shared: return "gearshape"
@@ -44,6 +46,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         case .mykv: return "Your vault's standing, and recording what happens."
         case .stegva: return "Your vault's assistant. Ask over your own record."
         case .projections: return "Views of your record that stand while they replay to it."
+        case .workspace: return "Coordination across your KVs: necessity, EOS, and the fee split across branches."
         case .stegbrowser: return "The native browser. Its open pages are its working set."
         case .store: return "Where apps join your deck, and your subscriptions live."
         case .shared: return "Settings, terms, and answers - the same for every vault."
@@ -65,7 +68,12 @@ struct HomeView: View {
     @State private var chrome = true
     @State private var chromeTimer: DispatchWorkItem?
 
-    private var deck: [DeckApp] { DeckApp.deckOrder }
+    private var deck: [DeckApp] {
+        state.multiKV
+            ? [.favs, .mykv, .stegva, .projections, .workspace,
+               .stegbrowser, .store, .shared]
+            : DeckApp.deckOrder
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -88,8 +96,22 @@ struct HomeView: View {
             Text("Welcome @\(state.handle)")
                 .font(.title2.weight(.semibold))
             Menu {
-                Button { } label: {
-                    Label(state.kvId ?? "", systemImage: "checkmark")
+                if state.multiKV {
+                    ForEach(state.available, id: \.kvId) { kv in
+                        Button {
+                            state.switchKV(kv)
+                        } label: {
+                            Label("\(kv.kvId) (\(kv.kvClass))",
+                                  systemImage: kv.kvId == state.kvId
+                                      ? "checkmark" : "archivebox")
+                        }
+                        .disabled(!kv.storageConnected
+                                  || kv.kvId == state.kvId)
+                    }
+                } else {
+                    Button { } label: {
+                        Label(state.kvId ?? "", systemImage: "checkmark")
+                    }
                 }
                 Button(role: .destructive) {
                     state.signOut()
@@ -158,6 +180,7 @@ struct HomeView: View {
         case .mykv: KVHomeView()
         case .stegva: AskView()
         case .projections: ProjectionsView()
+        case .workspace: WorkspaceView()
         case .stegbrowser: BrowserView()
         case .store: StoreView()
         case .shared: SharedView()
