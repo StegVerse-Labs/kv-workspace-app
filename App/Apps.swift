@@ -63,7 +63,7 @@ struct StoreView: View {
                     Label(app.title, systemImage: app.icon)
                 }
             }
-            Section("Subscriptions") {
+            Section {
                 Text("Your KV Assistant subscription lives here. Review it in detail, and upgrade or downgrade at any time.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -75,10 +75,12 @@ struct StoreView: View {
                     .foregroundStyle(.secondary)
                 Button("Record this change in my KV") { change() }
                 if let output { Text(output) }
+            } header: {
+                Text("Subscriptions")
             } footer: {
                 Text("Tiers govern limits only - spend windows and key counts - never what the Assistant can do. A change is receipted in your KV; nothing is charged here.")
             }
-            Section("Coming to the store") {
+            Section {
                 ForEach(coming, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.0)
@@ -87,6 +89,8 @@ struct StoreView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+            } header: {
+                Text("Coming to the store")
             } footer: {
                 Text("These apps join the store when the capability behind them stands in the SDK. An app appears here as available only when it is real.")
             }
