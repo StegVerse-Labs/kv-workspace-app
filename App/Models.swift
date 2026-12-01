@@ -255,7 +255,8 @@ struct NotificationsResponse: Codable {
 }
 
 struct InteractResponse: Codable {
-    let recorded: String
+    let recorded: String?
+    let refused: String?
     let standing: Standing
 }
 

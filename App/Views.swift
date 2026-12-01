@@ -1023,6 +1023,7 @@ struct ProjectionsView: View {
     @State private var copyPrice = 50000
     @State private var drafts: [String: String] = [:]
     @State private var socialOutput: String?
+    @State private var showOrgCompany = false
 
     var body: some View {
         Group {
@@ -1046,6 +1047,11 @@ struct ProjectionsView: View {
                             Text("A projection stands while it replays to your record. State is recomputed on every read.")
                         }
                         Section {
+                            Toggle("Include org and company posts",
+                                   isOn: $showOrgCompany)
+                                .onChange(of: showOrgCompany) { _ in
+                                    Task { await load() }
+                                }
                             if posts.isEmpty {
                                 Text("No public posts yet.")
                                     .foregroundStyle(.secondary)
@@ -1113,7 +1119,8 @@ struct ProjectionsView: View {
         if let r = try? await KVClient.shared.projections(kvId: kvId) {
             items = r.projections
         }
-        if let r = try? await KVClient.shared.postsAll() {
+        if let r = try? await KVClient.shared.postsAll(
+            viewerKvId: kvId, includeOrgCompany: showOrgCompany) {
             posts = r.posts
         }
         if let r = try? await KVClient.shared.files(kvId: kvId) {
@@ -1220,10 +1227,13 @@ struct ProjectionsView: View {
               let postAct = post.postActId else { return }
         Task {
             do {
-                _ = try await KVClient.shared.interact(
+                let r = try await KVClient.shared.interact(
                     kvId: kvId, ownerKvId: owner,
                     ruleHash: post.ruleHash, postActId: postAct,
                     kind: kind)
+                if r.refused != nil {
+                    socialOutput = "That interaction is not available: org and company KVs cannot interact with personal KV pages."
+                }
                 await load()
             } catch { socialOutput = error.localizedDescription }
         }
@@ -1238,10 +1248,13 @@ struct ProjectionsView: View {
         guard !note.isEmpty else { return }
         Task {
             do {
-                _ = try await KVClient.shared.interact(
+                let r = try await KVClient.shared.interact(
                     kvId: kvId, ownerKvId: owner,
                     ruleHash: post.ruleHash, postActId: postAct,
                     kind: "comment", note: note)
+                if r.refused != nil {
+                    socialOutput = "That interaction is not available: org and company KVs cannot interact with personal KV pages."
+                }
                 drafts[post.ruleHash] = ""
                 await load()
             } catch { socialOutput = error.localizedDescription }

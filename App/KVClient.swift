@@ -168,8 +168,18 @@ final class KVClient {
         try await request("api/posts?kv_id=\(kvId)")
     }
 
-    func postsAll() async throws -> PostsResponse {
-        try await request("api/posts/all")
+    /// The feed as this viewer may see it. Org and company KVs
+    /// never see personal posts on a feed; a personal viewer sees
+    /// org and company posts only when they opt in from inside
+    /// their own KV.
+    func postsAll(viewerKvId: String? = nil,
+                  includeOrgCompany: Bool = false) async throws -> PostsResponse {
+        guard let viewerKvId else {
+            return try await request("api/posts/all")
+        }
+        var path = "api/posts/all?viewer=\(viewerKvId)"
+        if includeOrgCompany { path += "&include_org_company=1" }
+        return try await request(path)
     }
 
     func notifications(kvId: String) async throws -> NotificationsResponse {
