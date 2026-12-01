@@ -386,8 +386,6 @@ struct KVHomeView: View {
 struct AssistantView: View {
     @EnvironmentObject var state: AppState
     @State private var option = "Free"
-    @State private var question = ""
-    @State private var askOutput: String?
     @State private var choiceOutput: String?
 
     private let options = ["Off", "Free", "K0", "K1", "K2", "K3", "K4"]
@@ -418,28 +416,33 @@ struct AssistantView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Picker("Assistant", selection: $option) {
-                    ForEach(options, id: \.self) { Text($0) }
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("Your choice")
+                        .font(.headline)
+                    Spacer()
+                    Picker("Assistant", selection: $option) {
+                        ForEach(options, id: \.self) { Text($0) }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
                 }
                 Text(detail)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Button("Record this choice in my KV") { recordChoice() }
                 if let choiceOutput { Text(choiceOutput) }
-            } header: {
-                Text("Your choice")
-            } footer: {
                 Text("Upgrade or downgrade here, in the app, at any time. A change is receipted in your KV; nothing is charged here.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
+            .padding()
+            Divider()
             if option != "Off" {
-                Section("Ask") {
-                    TextField("What does my record hold about...", text: $question, axis: .vertical)
-                    Button("Ask") { ask() }
-                        .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-                if let askOutput { Section { Text(askOutput) } }
+                AssistantChatView(greeting: "Can I help you with your KV?")
+            } else {
+                Spacer()
             }
         }
         .task(id: state.kvId) {
@@ -464,13 +467,101 @@ struct AssistantView: View {
         }
     }
 
-    private func ask() {
+}
+
+// MARK: - The Assistant conversation
+//
+// The chat layout: the responses live in the window above, which
+// scrolls as it grows past the viewable area; the input sits near
+// the bottom of the display and grows line by line as needed
+// before asking.
+
+struct ChatExchange: Identifiable {
+    let id = UUID()
+    let question: String
+    var answer: String?
+}
+
+struct AssistantChatView: View {
+    @EnvironmentObject var state: AppState
+    let greeting: String
+    @State private var exchanges: [ChatExchange] = []
+    @State private var input = ""
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 12) {
+                        Text(greeting)
+                            .font(.headline)
+                        ForEach(exchanges) { ex in
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(ex.question)
+                                    .padding(10)
+                                    .frame(maxWidth: .infinity,
+                                           alignment: .leading)
+                                    .background(Color(
+                                        uiColor: .secondarySystemBackground))
+                                    .clipShape(RoundedRectangle(
+                                        cornerRadius: 10))
+                                if let a = ex.answer {
+                                    Text(a)
+                                } else {
+                                    Text("Reading your record...")
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .id(ex.id)
+                        }
+                    }
+                    .padding()
+                }
+                .onChange(of: exchanges.count) { _ in
+                    if let last = exchanges.last {
+                        withAnimation {
+                            proxy.scrollTo(last.id, anchor: .bottom)
+                        }
+                    }
+                }
+            }
+            Divider()
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField("Ask about your record", text: $input,
+                          axis: .vertical)
+                    .lineLimit(1...5)
+                    .textFieldStyle(.roundedBorder)
+                Button("Ask") { send() }
+                    .disabled(input.trimmingCharacters(
+                        in: .whitespacesAndNewlines).isEmpty)
+            }
+            .padding()
+        }
+    }
+
+    private func send() {
         guard let kvId = state.kvId else { return }
+        let q = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return }
+        input = ""
+        let ex = ChatExchange(question: q)
+        exchanges.append(ex)
+        let id = ex.id
         Task {
             do {
-                let r = try await KVClient.shared.ask(kvId: kvId, question: question)
-                askOutput = "\(r.answer)\n(price: \(r.priceMicrousd) microUSD)"
-            } catch { askOutput = error.localizedDescription }
+                let r = try await KVClient.shared.ask(kvId: kvId,
+                                                      question: q)
+                setAnswer(id: id,
+                          "\(r.answer)\n(price: \(r.priceMicrousd) microUSD)")
+            } catch {
+                setAnswer(id: id, error.localizedDescription)
+            }
+        }
+    }
+
+    private func setAnswer(id: UUID, _ text: String) {
+        if let i = exchanges.firstIndex(where: { $0.id == id }) {
+            exchanges[i].answer = text
         }
     }
 }
@@ -486,43 +577,20 @@ struct AssistantView: View {
 // conversation only.
 
 struct AssistantSheetView: View {
-    @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
     let location: String
-    @State private var question = ""
-    @State private var output: String?
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Text("Can I help you with \(location)?")
-                        .font(.headline)
-                    TextField("Ask about your record", text: $question,
-                              axis: .vertical)
-                    Button("Ask") { ask() }
-                        .disabled(question.trimmingCharacters(
-                            in: .whitespaces).isEmpty)
+            AssistantChatView(
+                greeting: "Can I help you with \(location)?")
+                .navigationTitle("KV AI Assistant")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Done") { dismiss() }
+                    }
                 }
-                if let output { Section { Text(output) } }
-            }
-            .navigationTitle("KV AI Assistant")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-    }
-
-    private func ask() {
-        guard let kvId = state.kvId else { return }
-        Task {
-            do {
-                let r = try await KVClient.shared.ask(
-                    kvId: kvId, question: question)
-                output = "\(r.answer)\n(price: \(r.priceMicrousd) microUSD)"
-            } catch { output = error.localizedDescription }
         }
     }
 }
