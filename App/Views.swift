@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 // The app supports iOS 16; ContentUnavailableView requires iOS 17.
 private struct NoKVOpenView: View {
@@ -131,6 +132,23 @@ struct EnterView: View {
         UserDefaults.standard.set(handle, forKey: "last_handle")
         phase = .idle
         message = "Your KV stands."
+        // Opening a KV on this device is an install in the KV's
+        // record: the device presents the last anchor it saw, and
+        // the signal is read against the node's standing - an open
+        // backup expectation, a continuation, or an unmatched
+        // install, recorded either way.
+        let presented = UserDefaults.standard.string(
+            forKey: "anchor_\(kv.kvId)")
+        Task {
+            if let r = try? await KVClient.shared.signalInstall(
+                kvId: kv.kvId, deviceAnchor: presented) {
+                state.standing = r.standing
+                if let a = r.standing.terminalAnchor {
+                    UserDefaults.standard.set(
+                        a, forKey: "anchor_\(kv.kvId)")
+                }
+            }
+        }
     }
 
     private func download() {
@@ -143,6 +161,10 @@ struct EnterView: View {
                 state.standing = r.standing
                 state.handle = handle
                 UserDefaults.standard.set(handle, forKey: "last_handle")
+                if let a = r.standing.terminalAnchor {
+                    UserDefaults.standard.set(
+                        a, forKey: "anchor_\(r.kvId)")
+                }
                 phase = .idle
                 message = "Your KV stands."
             } catch { message = error.localizedDescription }
@@ -187,12 +209,28 @@ struct KVHomeView: View {
     @State private var summary = ""
     @State private var kind = ""
     @State private var output: String?
+    @State private var files: [ImportedFile] = []
+    @State private var importing = false
+    @State private var fileOutput: String?
 
     var body: some View {
         Group {
             if let s = state.standing {
                 Form {
                     Section("Standing") { StandingView(standing: s) }
+                    if let c = s.continuity,
+                       let d = c.devices[KVClient.deviceId] {
+                        Section("This device") {
+                            Text("Backups recorded: \(d.backups)")
+                            Text("Installs recorded: \(d.installs)")
+                            Text("This device's view: \(d.freshness.lowercased())")
+                            if d.openExpectation != nil {
+                                Text("A backup stands with no install after it yet - expected, not required.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                     Section("Record an act") {
                         TextField("What happened, in one line", text: $summary)
                         TextField("Kind (optional)", text: $kind)
@@ -201,11 +239,68 @@ struct KVHomeView: View {
                         Button("Record act") { record() }
                             .disabled(summary.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
+                    Section {
+                        if files.isEmpty {
+                            Text("No files in your KV yet.")
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(files) { f in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(f.filename ?? "file")
+                                Text("\(f.bytes ?? 0) bytes, brought in from \(f.source ?? "another location")")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Button("Move or copy a file into your KV") {
+                            importing = true
+                        }
+                        if let fileOutput { Text(fileOutput) }
+                    } header: {
+                        Text("Files in your KV")
+                    } footer: {
+                        Text("Files can come into your KV from any other location. Bringing one in is receipted, like everything else here.")
+                    }
                     if let output { Section { Text(output) } }
                 }
             } else {
                 NoKVOpenView(systemImage: "archivebox")
             }
+        }
+        .task { await loadFiles() }
+        .fileImporter(isPresented: $importing,
+                      allowedContentTypes: [.item]) { result in
+            importPicked(result)
+        }
+    }
+
+    private func loadFiles() async {
+        guard let kvId = state.kvId else { return }
+        if let r = try? await KVClient.shared.files(kvId: kvId) {
+            files = r.files
+        }
+    }
+
+    private func importPicked(_ result: Result<[URL], Error>) {
+        guard let kvId = state.kvId,
+              case .success(let urls) = result,
+              let url = urls.first else { return }
+        Task {
+            do {
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer {
+                    if scoped { url.stopAccessingSecurityScopedResource() }
+                }
+                let data = try Data(contentsOf: url)
+                let r = try await KVClient.shared.importFile(
+                    kvId: kvId, filename: url.lastPathComponent,
+                    data: data)
+                state.standing = r.standing
+                fileOutput = r.idempotentReplay
+                    ? "That file already stands in your KV."
+                    : "Brought into your KV and receipted: \(r.imported)"
+                await loadFiles()
+            } catch { fileOutput = error.localizedDescription }
         }
     }
 
@@ -242,12 +337,15 @@ struct AssistantView: View {
     @State private var choiceOutput: String?
 
     private let options = ["Off", "Free", "K0", "K1", "K2", "K3", "K4"]
+    // A tier's face is its rate and one word. The numbers behind
+    // it - token counts, key counts - live in the FAQ, where a
+    // person who wants the arithmetic can find it.
     private let tierDetail: [String: String] = [
-        "K0": "K0 - $10/mo of token use, 1 KV API key.",
-        "K1": "K1 - $100/mo of token use, 3 KV API keys.",
-        "K2": "K2 - $500/mo of token use, 5 KV API keys.",
-        "K3": "K3 Developer - $2,500/mo of token use, 10 KV API keys, programmatic bridge access.",
-        "K4": "K4 - $10,000/mo of token use, 25 KV API keys.",
+        "K0": "K0 Basic - $10/mo.",
+        "K1": "K1 Standard - $100/mo.",
+        "K2": "K2 Pro - $500/mo.",
+        "K3": "K3 Developer - $2,500/mo.",
+        "K4": "K4 Ecosystem - $10,000/mo.",
     ]
 
     private var optionKey: String {
@@ -261,7 +359,7 @@ struct AssistantView: View {
         case "Free":
             return "The free version: this KV's own basic assistant. It answers from this KV's record, and from nowhere else; a question the record does not hold is answered at price zero, and says so."
         default:
-            return (tierDetail[option] ?? "") + " Tiers govern limits only - spend windows and key counts - never what the Assistant can do."
+            return (tierDetail[option] ?? "") + " Tiers govern limits only - spend windows and key counts - never what the Assistant can do. The numbers behind each tier are answered in the FAQ, under Settings & More."
         }
     }
 
@@ -319,6 +417,58 @@ struct AssistantView: View {
                 let r = try await KVClient.shared.ask(kvId: kvId, question: question)
                 askOutput = "\(r.answer)\n(price: \(r.priceMicrousd) microUSD)"
             } catch { askOutput = error.localizedDescription }
+        }
+    }
+}
+
+// MARK: - The Assistant, opened from where you are
+//
+// The floating icon's surface: the Assistant's conversation,
+// opened as an overlay from inside whatever the member is doing.
+// It knows which part of the app it was opened from and opens by
+// naming that place - a question asked from Projections is a
+// question about projections until the member says otherwise.
+// The choice of tier stays on the Assistant's card; this is the
+// conversation only.
+
+struct AssistantSheetView: View {
+    @EnvironmentObject var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let location: String
+    @State private var question = ""
+    @State private var output: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text("Can I help you with \(location)?")
+                        .font(.headline)
+                    TextField("Ask about your record", text: $question,
+                              axis: .vertical)
+                    Button("Ask") { ask() }
+                        .disabled(question.trimmingCharacters(
+                            in: .whitespaces).isEmpty)
+                }
+                if let output { Section { Text(output) } }
+            }
+            .navigationTitle("KV AI Assistant")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func ask() {
+        guard let kvId = state.kvId else { return }
+        Task {
+            do {
+                let r = try await KVClient.shared.ask(
+                    kvId: kvId, question: question)
+                output = "\(r.answer)\n(price: \(r.priceMicrousd) microUSD)"
+            } catch { output = error.localizedDescription }
         }
     }
 }

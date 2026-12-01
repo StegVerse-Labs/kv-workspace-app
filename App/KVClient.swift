@@ -41,6 +41,21 @@ final class KVClient {
     /// installation first and only routes here when this is set).
     static let workspaceStoreURL: URL? = nil
 
+    /// This device instance's identity in the KV's record. It
+    /// lives in the app's own storage, which is exactly what a
+    /// device backup carries: restored to the same or a new device,
+    /// the identity continues, and the install it signals matches
+    /// the backup's open expectation. A fresh setup with no backup
+    /// behind it is a new device, and the record grades it as one.
+    static var deviceId: String {
+        if let d = UserDefaults.standard.string(forKey: "kv_device_id") {
+            return d
+        }
+        let d = UUID().uuidString
+        UserDefaults.standard.set(d, forKey: "kv_device_id")
+        return d
+    }
+
     func recognize(handle: String) async throws -> RecognizeResponse {
         try await request("api/recognize", method: "POST",
                           body: ["handle": handle])
@@ -48,7 +63,33 @@ final class KVClient {
 
     func enter(handle: String, kvClass: String) async throws -> EnterResponse {
         try await request("api/enter", method: "POST",
-                          body: ["handle": handle, "kv_class": kvClass])
+                          body: ["handle": handle, "kv_class": kvClass,
+                                 "device_id": KVClient.deviceId])
+    }
+
+    /// The install signal: this device instance opening a KV is
+    /// receipted in the KV, read against the node's standing - a
+    /// backup's open expectation, a continuation, or an unmatched
+    /// install, recorded either way.
+    func signalInstall(kvId: String,
+                       deviceAnchor: String?) async throws -> SignalResponse {
+        var body: [String: Any] = ["kv_id": kvId, "signal": "install",
+                                   "device_id": KVClient.deviceId]
+        if let deviceAnchor { body["device_anchor"] = deviceAnchor }
+        return try await request("api/device/signal", method: "POST",
+                                 body: body)
+    }
+
+    func files(kvId: String) async throws -> FilesResponse {
+        try await request("api/files?kv_id=\(kvId)")
+    }
+
+    func importFile(kvId: String, filename: String,
+                    data: Data) async throws -> ImportResponse {
+        try await request("api/files/import", method: "POST",
+                          body: ["kv_id": kvId, "filename": filename,
+                                 "content_b64": data.base64EncodedString(),
+                                 "source": "device files", "mode": "copy"])
     }
 
     func kvs() async throws -> KVsResponse {

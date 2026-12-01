@@ -11,7 +11,68 @@ struct Standing: Codable, Identifiable {
     let chainVerdict: String?
     let chainEntries: Int?
     let terminalAnchor: String?
+    let continuity: Continuity?
     let asOf: String?
+}
+
+// Device continuity, derived from the KV's chain at query time:
+// the node's installs, the receipted backups, the rollbacks, and
+// whether an install is expected (a backup no install has matched).
+
+struct DeviceStanding: Codable {
+    let deviceId: String
+    let installs: Int
+    let backups: Int
+    let rollbacks: Int
+    let openExpectation: String?
+    let lastKnownAnchor: String?
+    let freshness: String
+}
+
+struct Continuity: Codable {
+    let devices: [String: DeviceStanding]
+    let deviceCount: Int
+    let totalBackups: Int
+    let totalInstalls: Int
+    let totalRollbacks: Int
+}
+
+struct InstallVerdict: Codable {
+    let matched: Bool
+    let matchedBackup: String?
+    let continuation: Bool
+}
+
+struct SignalResponse: Codable {
+    let actId: String
+    let matched: Bool?
+    let continuation: Bool?
+    let device: DeviceStanding?
+    let standing: Standing
+}
+
+struct ImportedFile: Codable, Identifiable {
+    var id: String { actId }
+    let actId: String
+    let filename: String?
+    let sha256: String?
+    let bytes: Int?
+    let source: String?
+    let mode: String?
+    let ts: String?
+}
+
+struct FilesResponse: Codable {
+    let kvId: String
+    let files: [ImportedFile]
+}
+
+struct ImportResponse: Codable {
+    let imported: String
+    let idempotentReplay: Bool
+    let sha256: String
+    let bytes: Int
+    let standing: Standing
 }
 
 struct EnterResponse: Codable {
@@ -20,6 +81,8 @@ struct EnterResponse: Codable {
     let reentry: Bool
     let standing: Standing
     let storageConnected: Bool?
+    let device: DeviceStanding?
+    let install: InstallVerdict?
 }
 
 struct RecognizedKV: Codable, Identifiable {

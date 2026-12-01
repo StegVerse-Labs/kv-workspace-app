@@ -40,10 +40,13 @@ struct StoreView: View {
     private let inDeck: [DeckApp] = [.mykv, .stegva, .projections,
                                      .stegbrowser]
     private let coming: [(String, String)] = [
-        ("StegChat", "Conversations over your record"),
-        ("StegTalk", "Voice, over your record"),
-        ("StegWord", "Documents in your vault"),
-        ("StegExcel", "Sheets in your vault"),
+        ("StegChat", "Messaging with other KV users"),
+        ("StegTalk", "Voice connections with other KV users"),
+        ("StegVid", "Video connections with other KV users"),
+    ]
+    private let kvFiles: [(String, String)] = [
+        ("StegWord", "Documents"),
+        ("StegExcel", "Sheets"),
     ]
 
     var body: some View {
@@ -66,6 +69,20 @@ struct StoreView: View {
                 Text("Coming to the store")
             } footer: {
                 Text("These apps join the store when the capability behind them stands in the SDK. An app appears here as available only when it is real.")
+            }
+            Section {
+                ForEach(kvFiles, id: \.0) { item in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.0)
+                        Text(item.1)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Text("These create and use your KV files")
+            } footer: {
+                Text("Files can also be brought into your KV from any other location - that option lives in the My KV app.")
             }
         }
     }
@@ -106,6 +123,10 @@ struct SharedView: View {
                     "Your name is a lookup, not a key. Entry checks that your vault's storage location is connected; that connection is the verification.")
                 faq("What is a projection?",
                     "A view derived from your record. It stands while it replays to the record, and says so when it is stale.")
+                faq("How many tokens does an Assistant tier include?",
+                    "A tier is a monthly spend window, not a token pack: K0 Basic $10, K1 Standard $100, K2 Pro $500, K3 Developer $2,500, K4 Ecosystem $10,000. At the ecosystem's blended price of $3.875 per million tokens, those windows cover roughly 2.6 million, 26 million, 129 million, 645 million, and 2.6 billion tokens a month. Each tier also carries KV API keys: 1, 3, 5, 10, and 25. The tiers govern limits only, never what the Assistant can do.")
+                faq("What happens to my KV when I get a new phone?",
+                    "Your KV does not live in the phone; it stands at its storage location, and the app is a window into it. Your installs and backups are recorded in your KV, so an install after a backup is recognized as the continuation it is. Nothing about your record is lost with a device.")
             }
         }
     }

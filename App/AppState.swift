@@ -45,6 +45,20 @@ final class AppState: ObservableObject {
         kvId = kv.kvId
         standing = kv.standing
         openApp = nil
+        // Switching to a KV on this device is an opening too: the
+        // install signal is receipted in that KV's record.
+        let presented = UserDefaults.standard.string(
+            forKey: "anchor_\(kv.kvId)")
+        Task {
+            if let r = try? await KVClient.shared.signalInstall(
+                kvId: kv.kvId, deviceAnchor: presented) {
+                if self.kvId == kv.kvId { self.standing = r.standing }
+                if let a = r.standing.terminalAnchor {
+                    UserDefaults.standard.set(
+                        a, forKey: "anchor_\(kv.kvId)")
+                }
+            }
+        }
     }
 
     func signOut() {

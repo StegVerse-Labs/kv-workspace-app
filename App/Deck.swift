@@ -67,6 +67,8 @@ struct HomeView: View {
     @State private var page = 0
     @State private var chrome = true
     @State private var chromeTimer: DispatchWorkItem?
+    @State private var assistantShown = false
+    @State private var assistantLocation = "your KV"
 
     private var deck: [DeckApp] {
         state.multiKV
@@ -75,20 +77,68 @@ struct HomeView: View {
             : DeckApp.deckOrder
     }
 
+    /// The Assistant stands at the lower right, the way the
+    /// message icon does on many surfaces: one tap from inside
+    /// anything, opening its conversation as an overlay. Its card
+    /// stays its home; this is the same Assistant, present where
+    /// the member already is. A choice of Off means no icon, and
+    /// inside the Assistant's own app the icon would be redundant.
+    private var assistantVisible: Bool {
+        guard state.openApp != .stegva else { return false }
+        let choice = UserDefaults.standard.string(
+            forKey: "assistant_option_\(state.kvId ?? "none)") ?? "Free"
+        return choice != "Off"
+    }
+
+    private func phrase(for app: DeckApp) -> String {
+        switch app {
+        case .mykv: return "your KV"
+        case .projections: return "your projections"
+        case .stegbrowser: return "the browser"
+        case .store: return "the store"
+        case .shared: return "settings"
+        case .favs: return "your pinned apps"
+        case .workspace: return "your workspace"
+        case .stegva: return "your KV"
+        }
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            if chrome { header }
-            Group {
-                if let app = state.openApp {
-                    appContent(app)
-                } else {
-                    deckView
+        ZStack(alignment: .bottomTrailing) {
+            VStack(spacing: 0) {
+                if chrome { header }
+                Group {
+                    if let app = state.openApp {
+                        appContent(app)
+                    } else {
+                        deckView
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if chrome { bottomBar }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if chrome { bottomBar }
+            if assistantVisible {
+                Button {
+                    assistantLocation = phrase(
+                        for: state.openApp ?? deck[page])
+                    assistantShown = true
+                } label: {
+                    Image(systemName: "message.fill")
+                        .font(.title3)
+                        .foregroundStyle(.white)
+                        .padding(15)
+                        .background(Circle().fill(Color.accentColor))
+                        .shadow(radius: 4)
+                }
+                .padding(.trailing, 16)
+                .padding(.bottom, 58)
+            }
         }
         .animation(.easeInOut(duration: 0.25), value: chrome)
+        .sheet(isPresented: $assistantShown) {
+            AssistantSheetView(location: assistantLocation)
+                .environmentObject(state)
+        }
     }
 
     private var header: some View {

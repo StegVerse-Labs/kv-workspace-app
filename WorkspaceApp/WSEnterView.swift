@@ -100,6 +100,20 @@ struct WSEnterView: View {
         state.handle = handle
         UserDefaults.standard.set(handle, forKey: "last_handle")
         message = "Your KV stands."
+        // The same install signal as the single-KV app: opening a
+        // KV on this device is receipted in that KV's record.
+        let presented = UserDefaults.standard.string(
+            forKey: "anchor_\(kv.kvId)")
+        Task {
+            if let r = try? await KVClient.shared.signalInstall(
+                kvId: kv.kvId, deviceAnchor: presented) {
+                state.standing = r.standing
+                if let a = r.standing.terminalAnchor {
+                    UserDefaults.standard.set(
+                        a, forKey: "anchor_\(kv.kvId)")
+                }
+            }
+        }
     }
 
     private func download() {
@@ -112,6 +126,10 @@ struct WSEnterView: View {
                 state.standing = r.standing
                 state.handle = handle
                 UserDefaults.standard.set(handle, forKey: "last_handle")
+                if let a = r.standing.terminalAnchor {
+                    UserDefaults.standard.set(
+                        a, forKey: "anchor_\(r.kvId)")
+                }
                 message = "Your KV stands."
             } catch { message = error.localizedDescription }
         }
