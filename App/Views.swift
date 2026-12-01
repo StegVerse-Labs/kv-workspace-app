@@ -88,6 +88,14 @@ struct EnterView: View {
             }
             .navigationTitle("KV Workspace")
         }
+        .task {
+            if handle.isEmpty,
+               let saved = UserDefaults.standard.string(
+                   forKey: "last_handle"), !saved.isEmpty {
+                handle = saved
+                lookup()
+            }
+        }
     }
 
     private func lookup() {
@@ -119,6 +127,8 @@ struct EnterView: View {
     private func open(_ kv: RecognizedKV) {
         state.kvId = kv.kvId
         state.standing = kv.standing
+        state.handle = handle
+        UserDefaults.standard.set(handle, forKey: "last_handle")
         phase = .idle
         message = "Your KV stands."
     }
@@ -131,6 +141,8 @@ struct EnterView: View {
                 let r = try await KVClient.shared.enter(handle: handle, kvClass: "MyKV")
                 state.kvId = r.kvId
                 state.standing = r.standing
+                state.handle = handle
+                UserDefaults.standard.set(handle, forKey: "last_handle")
                 phase = .idle
                 message = "Your KV stands."
             } catch { message = error.localizedDescription }
@@ -168,41 +180,32 @@ struct WorkspaceAppButton: View {
     }
 }
 
-// MARK: - My KV: record + ask
+// MARK: - My KV: standing + record
 
-struct KVView: View {
+struct KVHomeView: View {
     @EnvironmentObject var state: AppState
     @State private var summary = ""
     @State private var kind = ""
-    @State private var question = ""
     @State private var output: String?
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let s = state.standing {
-                    Form {
-                        Section("Standing") { StandingView(standing: s) }
-                        Section("Record an act") {
-                            TextField("What happened, in one line", text: $summary)
-                            TextField("Kind (optional)", text: $kind)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                            Button("Record act") { record() }
-                                .disabled(summary.trimmingCharacters(in: .whitespaces).isEmpty)
-                        }
-                        Section("Ask EOS, over this KV's own record only") {
-                            TextField("What does my record hold about...", text: $question, axis: .vertical)
-                            Button("Ask") { ask() }
-                                .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
-                        }
-                        if let output { Section { Text(output) } }
+        Group {
+            if let s = state.standing {
+                Form {
+                    Section("Standing") { StandingView(standing: s) }
+                    Section("Record an act") {
+                        TextField("What happened, in one line", text: $summary)
+                        TextField("Kind (optional)", text: $kind)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Button("Record act") { record() }
+                            .disabled(summary.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
-                } else {
-                    NoKVOpenView(systemImage: "archivebox")
+                    if let output { Section { Text(output) } }
                 }
+            } else {
+                NoKVOpenView(systemImage: "archivebox")
             }
-            .navigationTitle("My KV")
         }
     }
 
@@ -217,6 +220,30 @@ struct KVView: View {
                 summary = ""; kind = ""
                 output = "Recorded as a receipt pair: \(r.recorded)"
             } catch { output = error.localizedDescription }
+        }
+    }
+}
+
+// MARK: - StegVA: ask over the KV's own record
+
+struct AskView: View {
+    @EnvironmentObject var state: AppState
+    @State private var question = ""
+    @State private var output: String?
+
+    var body: some View {
+        Form {
+            Section {
+                Text("StegVA is your vault's own assistant. It answers from this KV's record, and from nowhere else; a question the record does not hold is answered at price zero, and says so.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Section("Ask") {
+                TextField("What does my record hold about...", text: $question, axis: .vertical)
+                Button("Ask") { ask() }
+                    .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if let output { Section { Text(output) } }
         }
     }
 
@@ -242,9 +269,8 @@ struct ProjectionsView: View {
     @State private var output: String?
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if state.hasKV {
+        Group {
+            if state.hasKV {
                     Form {
                         Section {
                             if items.isEmpty {
@@ -278,10 +304,8 @@ struct ProjectionsView: View {
                 } else {
                     NoKVOpenView(systemImage: "eye")
                 }
-            }
-            .navigationTitle("Projections")
-            .task { await load() }
         }
+        .task { await load() }
     }
 
     private func load() async {

@@ -6,15 +6,12 @@ struct KVWorkspaceApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                EnterView()
-                    .tabItem { Label("Enter", systemImage: "key") }
-                KVView()
-                    .tabItem { Label("My KV", systemImage: "archivebox") }
-                ProjectionsView()
-                    .tabItem { Label("Projections", systemImage: "eye") }
-                WorkspaceView()
-                    .tabItem { Label("Workspace", systemImage: "point.3.connected.trianglepath.dotted") }
+            Group {
+                if state.hasKV {
+                    HomeView()
+                } else {
+                    EnterView()
+                }
             }
             .environmentObject(state)
             .preferredColorScheme(.dark)
@@ -22,13 +19,42 @@ struct KVWorkspaceApp: App {
     }
 }
 
-/// The member's current KV, chosen at entry. The record itself lives
-/// server-side; the app holds only which KV is open.
+/// The member's session: which KV is open, which app in its deck is
+/// open, and which apps are pinned to Favs. The record itself lives
+/// at the KV's storage location; the app holds only this.
 final class AppState: ObservableObject {
     @Published var kvId: String?
     @Published var standing: Standing?
+    @Published var handle: String = ""
+    @Published var openApp: DeckApp?
+    @Published var favs: [DeckApp] {
+        didSet {
+            UserDefaults.standard.set(favs.map(\.rawValue),
+                                      forKey: "deck_favs")
+        }
+    }
 
     var hasKV: Bool { kvId != nil }
+
+    init() {
+        let saved = UserDefaults.standard.stringArray(forKey: "deck_favs")
+            ?? []
+        favs = saved.compactMap(DeckApp.init(rawValue:))
+    }
+
+    func toggleFav(_ app: DeckApp) {
+        if favs.contains(app) {
+            favs.removeAll { $0 == app }
+        } else {
+            favs.append(app)
+        }
+    }
+
+    func signOut() {
+        kvId = nil
+        standing = nil
+        openApp = nil
+    }
 }
 
 struct StandingView: View {

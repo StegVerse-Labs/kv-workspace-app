@@ -1,0 +1,249 @@
+import SwiftUI
+
+// MARK: - The deck
+//
+// The home is a deck of cards under a pinned header. Each card is an
+// app within the app - one capability the open KV stands behind.
+// Cards are screen-sized; the deck moves one card at a time, never
+// roll-scrolls. The header (who you are, which KV is open) and the
+// bottom bar retract while a screen is moving and return when it
+// stops. The bottom bar minimizes an open app back to the deck.
+
+enum DeckApp: String, CaseIterable, Identifiable {
+    case favs, mykv, stegva, projections, stegbrowser, store, shared
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .favs: return "Favs"
+        case .mykv: return "My KV"
+        case .stegva: return "StegVA"
+        case .projections: return "Projections"
+        case .stegbrowser: return "StegBrowser"
+        case .store: return "KV App Store"
+        case .shared: return "Settings & More"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .favs: return "star.fill"
+        case .mykv: return "archivebox"
+        case .stegva: return "sparkles"
+        case .projections: return "eye"
+        case .stegbrowser: return "globe"
+        case .store: return "bag"
+        case .shared: return "gearshape"
+        }
+    }
+
+    var blurb: String {
+        switch self {
+        case .favs: return "The apps you live in, pinned by you."
+        case .mykv: return "Your vault's standing, and recording what happens."
+        case .stegva: return "Your vault's assistant. Ask over your own record."
+        case .projections: return "Views of your record that stand while they replay to it."
+        case .stegbrowser: return "The native browser. Its open pages are its working set."
+        case .store: return "Where apps join your deck, and your subscriptions live."
+        case .shared: return "Settings, terms, and answers - the same for every vault."
+        }
+    }
+
+    /// The store and the shared card are the house's: not adjustable.
+    var fixed: Bool { self == .store || self == .shared }
+
+    static var deckOrder: [DeckApp] {
+        [.favs, .mykv, .stegva, .projections, .stegbrowser, .store,
+         .shared]
+    }
+}
+
+struct HomeView: View {
+    @EnvironmentObject var state: AppState
+    @State private var page = 0
+    @State private var chrome = true
+    @State private var chromeTimer: DispatchWorkItem?
+
+    private var deck: [DeckApp] { DeckApp.deckOrder }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if chrome { header }
+            Group {
+                if let app = state.openApp {
+                    appContent(app)
+                } else {
+                    deckView
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if chrome { bottomBar }
+        }
+        .animation(.easeInOut(duration: 0.25), value: chrome)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Welcome @\(state.handle)")
+                .font(.title2.weight(.semibold))
+            Menu {
+                Button { } label: {
+                    Label(state.kvId ?? "", systemImage: "checkmark")
+                }
+                Button(role: .destructive) {
+                    state.signOut()
+                } label: {
+                    Label("Enter a different name",
+                          systemImage: "person.crop.circle.badge.plus")
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(state.kvId ?? "")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+    }
+
+    private var deckView: some View {
+        GeometryReader { geo in
+            TabView(selection: $page) {
+                ForEach(Array(deck.enumerated()), id: \.offset) {
+                    idx, app in
+                    CardFace(app: app)
+                        .frame(width: geo.size.height,
+                               height: geo.size.width)
+                        .rotationEffect(.degrees(-90))
+                        .tag(idx)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(width: geo.size.height, height: geo.size.width)
+            .rotationEffect(.degrees(90))
+            .frame(width: geo.size.width, height: geo.size.height)
+            .onChange(of: page) { _ in poke() }
+        }
+    }
+
+    private var bottomBar: some View {
+        HStack {
+            Button {
+                state.openApp = nil
+            } label: {
+                Label(state.openApp == nil ? "Deck" : "Minimize",
+                      systemImage: "rectangle.stack")
+            }
+            .disabled(state.openApp == nil)
+            Spacer()
+            Text(state.openApp?.title ?? deck[page].title)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+    }
+
+    @ViewBuilder
+    private func appContent(_ app: DeckApp) -> some View {
+        switch app {
+        case .favs: FavsDetailView()
+        case .mykv: KVHomeView()
+        case .stegva: AskView()
+        case .projections: ProjectionsView()
+        case .stegbrowser: BrowserView()
+        case .store: StoreView()
+        case .shared: SharedView()
+        }
+    }
+
+    /// Movement retracts the chrome; stillness returns it.
+    private func poke() {
+        chrome = false
+        chromeTimer?.cancel()
+        let work = DispatchWorkItem { chrome = true }
+        chromeTimer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8,
+                                      execute: work)
+    }
+}
+
+struct CardFace: View {
+    @EnvironmentObject var state: AppState
+    let app: DeckApp
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: app.icon).font(.system(size: 44))
+            Text(app.title).font(.title.weight(.semibold))
+            Text(app.blurb)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            if app == .favs {
+                favsList
+            } else {
+                Button("Open") { state.openApp = app }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.secondary.opacity(0.12))
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .padding(12)
+        .contentShape(Rectangle())
+        .onTapGesture { if app != .favs { state.openApp = app } }
+        .contextMenu {
+            if app != .favs {
+                Button {
+                    state.openApp = app
+                } label: {
+                    Label("Open", systemImage: "arrow.up.forward.app")
+                }
+            }
+            if !app.fixed && app != .favs {
+                Button {
+                    state.toggleFav(app)
+                } label: {
+                    Label(state.favs.contains(app)
+                          ? "Unpin from Favs" : "Pin to Favs",
+                          systemImage: state.favs.contains(app)
+                          ? "pin.slash" : "pin")
+                }
+            }
+        }
+    }
+
+    private var favsList: some View {
+        VStack(spacing: 10) {
+            if state.favs.isEmpty {
+                Text("Long-press any app card to pin it here.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            } else {
+                ForEach(state.favs) { fav in
+                    Button {
+                        state.openApp = fav
+                    } label: {
+                        HStack {
+                            Image(systemName: fav.icon)
+                            Text(fav.title)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+        }
+    }
+}
