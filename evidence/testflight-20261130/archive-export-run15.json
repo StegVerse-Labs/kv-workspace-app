@@ -157,5 +157,29 @@
     "app_store_connect_testflight_listing_observed": false,
     "matching_skap_chain_pair_ids_observed": false
   },
-  "remaining_owner_action": "Existing coordinator/custody owner returns actual App Store Connect TestFlight listing for org.stegverse.kvworkspace build15 and matching tvc-warrant:github-oidc release pair IDs for run46544191899; no key deposit or device registration requested."
+  "remaining_owner_action": "Existing coordinator/custody owner returns actual App Store Connect TestFlight listing for org.stegverse.kvworkspace build15 and matching tvc-warrant:github-oidc release pair IDs for run46544191899; no key deposit or device registration requested.",
+  "workflow_conclusion": "success",
+  "delivery_uuid": "e7b3d947-f7ee-4ee5-aa33-be2d30da972a",
+  "product": {
+    "bundle_id": "org.stegverse.kvworkspace",
+    "version": "1.0",
+    "build": "15",
+    "platform": "iPhoneOS",
+    "architecture": "arm64"
+  },
+  "native_log_evidence": [
+    "BUILD SUCCEEDED",
+    "ARCHIVE SUCCEEDED (pre-key device archive)",
+    "SKAP signing key released for this run",
+    "ARCHIVE SUCCEEDED (corrected archive)",
+    "EXPORT SUCCEEDED",
+    "UPLOAD SUCCEEDED with no errors, 1 warning",
+    "always-run credential cleanup SUCCESS"
+  ],
+  "warning": {
+    "code": 90725,
+    "source": "Apple upload response",
+    "classification": "nonfatal future SDK requirement",
+    "message": "Apple warns uploads starting April2027 require iOS27 SDK/Xcode27; current upload accepted."
+  }
 }
