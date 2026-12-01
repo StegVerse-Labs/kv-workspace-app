@@ -83,3 +83,9 @@ Current source checkout will be literally released on the original GEN02 thread 
 
 ## P8 literal source release
 CODEX-P8-PRESIGNING-20261130 ACTUALLY RELEASED on original GEN02 thread doco.gU2gNK7uZZra48dexxsxLw, literal reply doco.6UG09LcNMtsEzbXKMe5uxw, fresh exact comments readback. Pre-key preparation is discharged; full signed TestFlight delivery remains open at expected REF_UNKNOWN pending GEN02's named owner deposit pair. No retained signing/native/singleton claim. The next delivery lane must claim the remaining work after actual deposit-pair evidence; do not repeat the proven pre-signing changes or infer a listing from an unsigned archive.
+
+
+## Current archive/export continuation — 2026-11-30
+Coordinator owner return #3477/7293914996 and original GEN02 reply doco.Pyiq8FrDJ4COfdGc12xztg supersede the earlier REF_UNKNOWN frontier: later run46526761136 passed the SKAP release step, then failed automatic DEVELOPMENT archive signing. No new key deposit or device registration is required by that evidence.
+CODEX source checkout CODEX-ARCHIVE-EXPORT-20261130, original GEN02 comment doco.9Ce4N1ssqns9rc8XRTjN_A; reader7296179732, selector7296187495 on registry-resolved pairing3477. Home3471 remains capped; full central new-comment-cycle compliance is not claimed. Source identity remains native UNBOUND, no Goal/COSV/lease borrowed.
+Commit3f69599182d62c48391eec24ef116508a97c7b1b changes only the later Archive step to CODE_SIGN_STYLE=Manual, empty CODE_SIGN_IDENTITY, CODE_SIGNING_REQUIRED=NO and CODE_SIGNING_ALLOWED=NO; export retains app-store-connect automatic distribution signing. Existing warrant, successful pre-key checks and credential cleanup remain intact. YAML, shell and embedded Python parse checks PASS. Actual workflow run46544191899 is in progress at this interim filing; no successful export/upload, ASC listing or warrant-pair acceptance is inferred. Final result will follow from native readback.
