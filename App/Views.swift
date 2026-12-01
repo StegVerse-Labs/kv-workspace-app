@@ -923,6 +923,93 @@ struct AssistantSheetView: View {
 
 // MARK: - Projections
 
+struct CommunicationsView: View {
+    @EnvironmentObject var state: AppState
+    @State private var notifs: [NotificationItem] = []
+
+    var body: some View {
+        Group {
+            if state.hasKV {
+                Form {
+                    Section("Reach people") {
+                        commRow("StegChat", "Texts with other KV users",
+                                "text.bubble")
+                        commRow("StegTalk",
+                                "Voice connections with other KV users",
+                                "phone")
+                        commRow("StegVid",
+                                "Video connections with other KV users",
+                                "video")
+                    }
+                    Section {
+                        if notifs.isEmpty {
+                            Text("Nothing yet. When other viewers act on your projections, their acts appear here.")
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(notifs) { n in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbLine(n))
+                                Text(detailLine(n))
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    } header: {
+                        Text("Projection notifications")
+                    } footer: {
+                        Text("These are exactly the acts of other viewers on your projections, read from the record. There is no separate notification system to sync or clear.")
+                    }
+                }
+            } else {
+                NoKVOpenView(systemImage: "bubble.left.and.bubble.right")
+            }
+        }
+        .task { await load() }
+    }
+
+    private func commRow(_ name: String, _ desc: String,
+                         _ icon: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                Text(desc).font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func verbLine(_ n: NotificationItem) -> String {
+        switch n.kind {
+        case "view": return "Viewed your post"
+        case "like": return "Liked your post"
+        case "comment": return "Commented: \(n.note ?? "")"
+        case "share": return "Shared your post"
+        case "screenshot":
+            return "Took a screenshot of your post, recorded in the chain"
+        case "copy": return "Copied your post under agreement"
+        default: return n.summary ?? n.kind
+        }
+    }
+
+    private func detailLine(_ n: NotificationItem) -> String {
+        var parts = [n.actorKv]
+        if let ts = n.ts {
+            parts.append(String(ts.prefix(16))
+                .replacingOccurrences(of: "T", with: " "))
+        }
+        return parts.joined(separator: "  |  ")
+    }
+
+    private func load() async {
+        guard let kvId = state.kvId else { return }
+        if let r = try? await KVClient.shared.notifications(
+            kvId: kvId) {
+            notifs = r.notifications
+        }
+    }
+}
+
 struct ProjectionsView: View {
     @EnvironmentObject var state: AppState
     @State private var items: [ProjectionItem] = []
@@ -930,6 +1017,12 @@ struct ProjectionsView: View {
     @State private var scope = "public"
     @State private var actKinds = ""
     @State private var output: String?
+    @State private var posts: [PostItem] = []
+    @State private var ownFiles: [ImportedFile] = []
+    @State private var expiryHours = 168.0
+    @State private var copyPrice = 50000
+    @State private var drafts: [String: String] = [:]
+    @State private var socialOutput: String?
 
     var body: some View {
         Group {
@@ -951,6 +1044,50 @@ struct ProjectionsView: View {
                             }
                         } footer: {
                             Text("A projection stands while it replays to your record. State is recomputed on every read.")
+                        }
+                        Section {
+                            if posts.isEmpty {
+                                Text("No public posts yet.")
+                                    .foregroundStyle(.secondary)
+                            }
+                            ForEach(posts) { post in
+                                postRow(post)
+                            }
+                        } header: {
+                            Text("Public posts")
+                        } footer: {
+                            Text("A public post is for viewing. What viewers leave on it - a comment, a photo - stands in their own KV and appears here by reference.")
+                        }
+                        Section {
+                            Picker("Posts expire after",
+                                   selection: $expiryHours) {
+                                Text("24 hours").tag(24.0)
+                                Text("7 days").tag(168.0)
+                                Text("30 days").tag(720.0)
+                            }
+                            Picker("A copy costs",
+                                   selection: $copyPrice) {
+                                Text("Free").tag(0)
+                                Text("$0.05").tag(50000)
+                            }
+                            if ownFiles.isEmpty {
+                                Text("No files in this KV yet. Bring one in from My KV first.")
+                                    .foregroundStyle(.secondary)
+                            }
+                            ForEach(ownFiles) { f in
+                                HStack {
+                                    Text(f.filename ?? f.actId)
+                                    Spacer()
+                                    Button("Post") { publish(f) }
+                                }
+                            }
+                        } header: {
+                            Text("Publish a post")
+                        } footer: {
+                            Text("Every public post is posted with an expiry. Anything copied from it carries the same expiry and pays you under an agreement, tracked in the record.")
+                        }
+                        if let socialOutput {
+                            Section { Text(socialOutput) }
                         }
                         Section("Issue a projection") {
                             TextField("Name", text: $name)
@@ -976,6 +1113,12 @@ struct ProjectionsView: View {
         if let r = try? await KVClient.shared.projections(kvId: kvId) {
             items = r.projections
         }
+        if let r = try? await KVClient.shared.postsAll() {
+            posts = r.posts
+        }
+        if let r = try? await KVClient.shared.files(kvId: kvId) {
+            ownFiles = r.files
+        }
     }
 
     private func issue() {
@@ -988,6 +1131,152 @@ struct ProjectionsView: View {
                 output = "Issued: \(r.name) (\(r.scope)), \(r.parts) parts, state \(r.state)."
                 await load()
             } catch { output = error.localizedDescription }
+        }
+    }
+
+    // MARK: - Public posts
+
+    private func postRow(_ post: PostItem) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(post.filename ?? "Post")
+            Text(postCaption(post))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            if post.state == "STANDING" {
+                HStack(spacing: 8) {
+                    Button("Like") { act(post, "like") }
+                    Button("Share") { act(post, "share") }
+                    if post.ownerKv != state.kvId {
+                        Button(copyLabel(post)) { copy(post) }
+                    }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                HStack {
+                    TextField("Add a comment",
+                              text: draftBinding(post.ruleHash))
+                        .textInputAutocapitalization(.sentences)
+                    Button("Post") { comment(post) }
+                        .disabled((drafts[post.ruleHash] ?? "")
+                            .trimmingCharacters(
+                                in: .whitespaces).isEmpty)
+                }
+            }
+        }
+    }
+
+    private func postCaption(_ post: PostItem) -> String {
+        var parts: [String] = []
+        if let owner = post.ownerKv, owner != state.kvId {
+            parts.append("by \(owner)")
+        }
+        parts.append(post.state.lowercased())
+        if let exp = post.expiresAt {
+            parts.append("expires \(shortTime(exp))")
+        }
+        if let price = post.copyPriceMicrousd, price > 0 {
+            parts.append("copies \(money(price))")
+        }
+        if let n = post.interactions {
+            var counts: [String] = []
+            if n.like > 0 { counts.append("\(n.like) likes") }
+            if n.comment > 0 { counts.append("\(n.comment) comments") }
+            if n.share > 0 { counts.append("\(n.share) shares") }
+            if n.screenshot > 0 {
+                counts.append("\(n.screenshot) screenshots")
+            }
+            if n.copy > 0 { counts.append("\(n.copy) copies") }
+            if !counts.isEmpty {
+                parts.append(counts.joined(separator: " · "))
+            }
+        }
+        return parts.joined(separator: "  |  ")
+    }
+
+    private func copyLabel(_ post: PostItem) -> String {
+        if let price = post.copyPriceMicrousd, price > 0 {
+            return "Copy (\(money(price)))"
+        }
+        return "Copy"
+    }
+
+    private func money(_ microusd: Int) -> String {
+        String(format: "$%.2f", Double(microusd) / 1_000_000)
+    }
+
+    private func shortTime(_ iso: String) -> String {
+        String(iso.prefix(16)).replacingOccurrences(of: "T",
+                                                    with: " ")
+    }
+
+    private func draftBinding(_ id: String) -> Binding<String> {
+        Binding(get: { drafts[id] ?? "" },
+                set: { drafts[id] = $0 })
+    }
+
+    private func act(_ post: PostItem, _ kind: String) {
+        guard let kvId = state.kvId,
+              let owner = post.ownerKv,
+              let postAct = post.postActId else { return }
+        Task {
+            do {
+                _ = try await KVClient.shared.interact(
+                    kvId: kvId, ownerKvId: owner,
+                    ruleHash: post.ruleHash, postActId: postAct,
+                    kind: kind)
+                await load()
+            } catch { socialOutput = error.localizedDescription }
+        }
+    }
+
+    private func comment(_ post: PostItem) {
+        guard let kvId = state.kvId,
+              let owner = post.ownerKv,
+              let postAct = post.postActId else { return }
+        let note = (drafts[post.ruleHash] ?? "")
+            .trimmingCharacters(in: .whitespaces)
+        guard !note.isEmpty else { return }
+        Task {
+            do {
+                _ = try await KVClient.shared.interact(
+                    kvId: kvId, ownerKvId: owner,
+                    ruleHash: post.ruleHash, postActId: postAct,
+                    kind: "comment", note: note)
+                drafts[post.ruleHash] = ""
+                await load()
+            } catch { socialOutput = error.localizedDescription }
+        }
+    }
+
+    private func copy(_ post: PostItem) {
+        guard let kvId = state.kvId,
+              let owner = post.ownerKv else { return }
+        Task {
+            do {
+                let r = try await KVClient.shared.copyPost(
+                    kvId: kvId, ownerKvId: owner,
+                    ruleHash: post.ruleHash)
+                if r.copy.copied {
+                    socialOutput = "Copied under agreement. The copy carries the post's expiry: \(shortTime(r.copy.expiresAt ?? ""))."
+                } else {
+                    socialOutput = "Copy refused: \(r.copy.reason ?? "not available")."
+                }
+                await load()
+            } catch { socialOutput = error.localizedDescription }
+        }
+    }
+
+    private func publish(_ file: ImportedFile) {
+        guard let kvId = state.kvId else { return }
+        Task {
+            do {
+                let r = try await KVClient.shared.publishPost(
+                    kvId: kvId, fileActId: file.actId,
+                    expiresHours: expiryHours,
+                    copyPriceMicrousd: copyPrice)
+                socialOutput = "Posted: \(file.filename ?? file.actId). Rule \(String(r.ruleHash.prefix(12)))…, state \(r.post?.state ?? "unknown")."
+                await load()
+            } catch { socialOutput = error.localizedDescription }
         }
     }
 }

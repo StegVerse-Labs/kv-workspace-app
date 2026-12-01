@@ -191,3 +191,84 @@ struct ExpressResponse: Codable {
 struct APIError: Codable {
     let error: String
 }
+
+// Social projections: a public post is a projection with terms -
+// the expiry it was posted with, the price a copy under agreement
+// pays, and a pixel receipt frame when the file is an image.
+// Interactions are acts in the viewer's own KV; notifications are
+// those acts read back.
+
+struct PostInteractions: Codable {
+    let view: Int
+    let like: Int
+    let comment: Int
+    let share: Int
+    let screenshot: Int
+    let copy: Int
+}
+
+struct PostItem: Codable, Identifiable {
+    var id: String { ruleHash }
+    let postActId: String?
+    let ownerKv: String?
+    let filename: String?
+    let fileActId: String?
+    let ruleHash: String
+    let expiresAt: String?
+    let copyPriceMicrousd: Int?
+    let stands: Bool?
+    let expired: Bool?
+    let state: String
+    let frameHead: String?
+    let interactions: PostInteractions?
+    let postedTs: String?
+}
+
+struct PostsResponse: Codable {
+    let kvId: String?
+    let posts: [PostItem]
+}
+
+struct PublishPostResponse: Codable {
+    let published: String
+    let ruleHash: String
+    let frameHead: String?
+    let post: PostItem?
+}
+
+struct NotificationItem: Codable, Identifiable {
+    var id: String { actId }
+    let actorKv: String
+    let kind: String
+    let actId: String
+    let postActId: String?
+    let projectionRuleHash: String?
+    let note: String?
+    let fileActId: String?
+    let summary: String?
+    let ts: String?
+}
+
+struct NotificationsResponse: Codable {
+    let kvId: String
+    let notifications: [NotificationItem]
+}
+
+struct InteractResponse: Codable {
+    let recorded: String
+    let standing: Standing
+}
+
+struct CopyResult: Codable {
+    let copied: Bool
+    let reason: String?
+    let expiresAt: String?
+    let priceMicrousd: Int?
+    let agreementActId: String?
+    let paymentActId: String?
+}
+
+struct CopyPostResponse: Codable {
+    let copy: CopyResult
+    let standing: Standing
+}

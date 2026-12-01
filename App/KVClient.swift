@@ -161,4 +161,56 @@ final class KVClient {
     func express() async throws -> ExpressResponse {
         try await request("api/workspace/express", method: "POST", body: [:])
     }
+
+    // MARK: - Social projections
+
+    func posts(kvId: String) async throws -> PostsResponse {
+        try await request("api/posts?kv_id=\(kvId)")
+    }
+
+    func postsAll() async throws -> PostsResponse {
+        try await request("api/posts/all")
+    }
+
+    func notifications(kvId: String) async throws -> NotificationsResponse {
+        try await request("api/notifications?kv_id=\(kvId)")
+    }
+
+    /// Publish one of the KV's files as a public post. Every public
+    /// post is posted with an expiry; a copy price of zero makes
+    /// copies free under the same agreement.
+    func publishPost(kvId: String, fileActId: String,
+                     expiresHours: Double,
+                     copyPriceMicrousd: Int) async throws -> PublishPostResponse {
+        try await request("api/posts/publish", method: "POST",
+                          body: ["kv_id": kvId,
+                                 "file_act_id": fileActId,
+                                 "expires_hours": expiresHours,
+                                 "copy_price_microusd": copyPriceMicrousd])
+    }
+
+    /// One viewer's act on a post, recorded in the viewer's own KV.
+    func interact(kvId: String, ownerKvId: String, ruleHash: String,
+                  postActId: String, kind: String,
+                  note: String? = nil) async throws -> InteractResponse {
+        var body: [String: Any] = ["kv_id": kvId,
+                                   "owner_kv_id": ownerKvId,
+                                   "rule_hash": ruleHash,
+                                   "post_act_id": postActId,
+                                   "kind": kind]
+        if let note { body["note"] = note }
+        return try await request("api/posts/interact", method: "POST",
+                                 body: body)
+    }
+
+    /// Copy a post's file under agreement: the copy carries the
+    /// post's expiry, and the owner is compensated at the post's
+    /// copy price.
+    func copyPost(kvId: String, ownerKvId: String,
+                  ruleHash: String) async throws -> CopyPostResponse {
+        try await request("api/posts/copy", method: "POST",
+                          body: ["kv_id": kvId,
+                                 "owner_kv_id": ownerKvId,
+                                 "rule_hash": ruleHash])
+    }
 }

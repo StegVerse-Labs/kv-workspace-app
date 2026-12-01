@@ -10,7 +10,7 @@ import SwiftUI
 // stops. The bottom bar minimizes an open app back to the deck.
 
 enum DeckApp: String, CaseIterable, Identifiable {
-    case favs, mykv, stegva, projections, workspace, stegbrowser, store, shared
+    case favs, mykv, stegva, projections, comms, workspace, stegbrowser, store, shared
 
     var id: String { rawValue }
 
@@ -20,6 +20,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         case .mykv: return "My KV"
         case .stegva: return "KV AI Assistant"
         case .projections: return "Projections"
+        case .comms: return "Communications"
         case .workspace: return "StegWS"
         case .stegbrowser: return "StegBrowser"
         case .store: return "KV App Store"
@@ -33,6 +34,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         case .mykv: return "archivebox"
         case .stegva: return "sparkles"
         case .projections: return "eye"
+        case .comms: return "bubble.left.and.bubble.right.fill"
         case .workspace: return "point.3.connected.trianglepath.dotted"
         case .stegbrowser: return "globe"
         case .store: return "bag"
@@ -46,6 +48,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         case .mykv: return "Your vault's standing, and recording what happens."
         case .stegva: return "Your vault's own assistant, as an app: off, free, or upgraded, on your terms."
         case .projections: return "Views of your record that stand while they replay to it."
+        case .comms: return "Texts, phone, video, and the acts of other viewers on your projections."
         case .workspace: return "Coordination across your KVs: necessity, EOS, and the fee split across branches."
         case .stegbrowser: return "The native browser. Its open pages are its working set."
         case .store: return "Where apps join your deck. The store sells apps, and nothing else."
@@ -57,8 +60,8 @@ enum DeckApp: String, CaseIterable, Identifiable {
     var fixed: Bool { self == .store || self == .shared }
 
     static var deckOrder: [DeckApp] {
-        [.favs, .mykv, .stegva, .projections, .stegbrowser, .store,
-         .shared]
+        [.favs, .mykv, .stegva, .projections, .comms, .stegbrowser,
+         .store, .shared]
     }
 }
 
@@ -72,7 +75,7 @@ struct HomeView: View {
 
     private var deck: [DeckApp] {
         state.multiKV
-            ? [.favs, .mykv, .stegva, .projections, .workspace,
+            ? [.favs, .mykv, .stegva, .projections, .comms, .workspace,
                .stegbrowser, .store, .shared]
             : DeckApp.deckOrder
     }
@@ -95,6 +98,7 @@ struct HomeView: View {
         switch app {
         case .mykv: return "your KV"
         case .projections: return "your projections"
+        case .comms: return "your communications"
         case .stegbrowser: return "the browser"
         case .store: return "the store"
         case .shared: return "settings"
@@ -231,6 +235,7 @@ struct HomeView: View {
         case .mykv: KVHomeView()
         case .stegva: AssistantView()
         case .projections: ProjectionsView()
+        case .comms: CommunicationsView()
         case .workspace: WorkspaceView()
         case .stegbrowser: BrowserView()
         case .store: StoreView()

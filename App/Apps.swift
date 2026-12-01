@@ -56,7 +56,7 @@ struct StoreView: View {
     @EnvironmentObject var state: AppState
 
     private let inDeck: [DeckApp] = [.mykv, .stegva, .projections,
-                                     .stegbrowser]
+                                     .comms, .stegbrowser]
     private let coming: [(String, String)] = [
         ("StegChat", "Messaging with other KV users"),
         ("StegTalk", "Voice connections with other KV users"),
