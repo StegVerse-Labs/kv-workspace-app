@@ -281,10 +281,9 @@ struct KVHomeView: View {
         }
     }
 
-    private func importPicked(_ result: Result<[URL], Error>) {
+    private func importPicked(_ result: Result<URL, Error>) {
         guard let kvId = state.kvId,
-              case .success(let urls) = result,
-              let url = urls.first else { return }
+              case .success(let url) = result else { return }
         Task {
             do {
                 let scoped = url.startAccessingSecurityScopedResource()
