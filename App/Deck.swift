@@ -85,8 +85,9 @@ struct HomeView: View {
     /// inside the Assistant's own app the icon would be redundant.
     private var assistantVisible: Bool {
         guard state.openApp != .stegva else { return false }
-        let choice = UserDefaults.standard.string(
-            forKey: "assistant_option_\(state.kvId ?? "none)") ?? "Free"
+        let optionKey = "assistant_option_" + (state.kvId ?? "none")
+        let choice = UserDefaults.standard.string(forKey: optionKey)
+            ?? "Free"
         return choice != "Off"
     }
 
