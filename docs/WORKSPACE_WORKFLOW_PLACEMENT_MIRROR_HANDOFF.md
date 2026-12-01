@@ -1,27 +1,37 @@
 # WorkSpace Workflow Placement Mirror Handoff
 
-Source task: WORKSPACE-WORKFLOW-PLACEMENT-001, Ecosystem coordination Drive1e-Btms5y2Gwkubthu6AOlgeRJrKZySkN; source notice #3477/7320256178. Native Goal/COSV: UNBOUND at G353/149 and current shard directory. Existing registration request is a proposal only; protected Registry transition is not acquired or performed.
-Source claim: CODEX-WORKSPACE-WORKFLOW-20261201, until2026-12-01 14:00America/Chicago or literal release; original source commentdoco.Tegv6vExv2Ul2xWwvdV8hQ; paired reader7320958087/selector7320978594. Runtime registry CODEX home3471(capped), pair3477. AuthorityNONE/claim_refnull/fence_refnull/projection_onlytrue. No unrelated canonical Goal/COSV borrowed.
+Source task: WORKSPACE-WORKFLOW-PLACEMENT-001; original Ecosystem task Drive1e-Btms5y2Gwkubthu6AOlgeRJrKZySkN; source notice https://github.com/StegVerse-Labs/.github/issues/3477#issuecomment-7320256178.
+Native Goal/COSV: UNBOUND at observed canonical G353/149 and shard directory. Existing request control/canonical-task-registration-requests/workspace-workflow-placement-001.json is PROPOSED, not admission. Authority NONE; claim_ref/fence_ref null; projection_only true. No unrelated native task borrowed. Parent20/20 and all four actionable watches preserved.
 
-## Exact work and acceptance
+## Actual implementation and evidence
 
-Place .github/workflows/testflight-workspace.yml on this repository main with exact supplied12630B/SHA256025b88cf2cb7cfa34b5a9549267df0ec4cfc7ac6d0992dbec383a2da9516ee68. Target StegWorkspace, bundleorg.stegverse.workspace, current app code69d9c5cbf3df0d230c6cdc9f146811d1a9fdc61d. Read back exact bytes, dispatch once, report actual native compile and archive-product-identity verdict. Original task permits expected missing-App-Store-record upload failure as a placement-task pass; it does not establish distribution.
+Exact supplied workflow .github/workflows/testflight-workspace.yml committed b030687e2de41092a10f2b18b8cdaf1980aaa311, blob8b7f4da237d97f4a645447928ff27ffb5d9b3601,12630 bytes/SHA256025b88cf2cb7cfa34b5a9549267df0ec4cfc7ac6d0992dbec383a2da9516ee68. Repeated native content readback matches. YAML, every shell block bash syntax, and embedded Python parsing pass.
 
-Preserve the supplied workflow's existing SKAP warrant reference/audience/cleanup and first-target workflow. No Apple account, App Store record, key deposit, credential handling by this lane, new hosting, native registration or source redesign. The source workflow has a push trigger as supplied: any automatic push run and separately requested workflow_dispatch must be identified by actual event/run ID; never count one as the other.
+Initial actual push run46714985906/job142884492766 failed simulator compile (exit65): App/Info.plist and generated WorkspaceApp metadata both produced StegWorkspace.app/Info.plist. Archive identity/export/upload were skipped; cleanup succeeded. This was a real source prerequisite failure, not an expected App Store record failure.
 
-## Current state
+Source claim addendum https://github.com/StegVerse-Labs/.github/issues/3477#issuecomment-7321038207 folded the necessary project cure. Commit68a04d4960e3ab19829d4588a6701c36810631bd adds only Info.plist and Assets.xcassets to the StegWorkspace target's shared App source exclusions. The target retains its own WorkspaceApp metadata/catalog. All Swift files and every KVWorkspace-target field are unchanged. Project YAML parsing and first-target conservation pass. The supplied workflow remains byte-identical.
 
-CLAIMED; handoff established before workflow placement. Local YAML/shell/Python syntax and exact input hash will be checked. No compile/archive/upload/runtime result yet. GitHub connector exposes workflow writes but no workflow_dispatch action; CLIgh is unauthenticated. Existing signed-in GitHub UI may supply dispatch; otherwise retain exact capability predicate and actual push-run evidence, without changing credential routes.
+[WorkSpace actual successful run46715422388](https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46715422388), job142886061286, event push, exacthead68a04d4960e3ab19829d4588a6701c36810631bd, build2: simulator compile, unsigned arm64/iPhoneOS archive and product identity, existing SKAP warrant release, archive, distribution IPA export, TestFlight upload, and credential cleanup all SUCCESS. Archive reports org.stegverse.workspace/version1.0/build2. Upload delivery c7b9609f-cf83-46f1-8a3a-507c9a39ae4a. No anticipated missing-record failure occurred.
 
-## Continuation
+[Automatic first-app regression run46715422478](https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46715422478), job142886062525, event push, samehead, build22: compile/archive/export/TestFlight upload/cleanup all SUCCESS. Delivery5703e563-ee77-440f-97b9-7a4ceb1655df. This was automatically triggered by project.yml, not a separate requested replay.
 
-Retain source commit, workflow blob/hash, exact native run/event/head, step verdicts and safe diagnostics. If source fails, return exact failing predicate to original source owner; supplied content is immutable for this placement task. Existing registration owner separately corrects request schema and copied unrelated finish point before native adoption. No full HOME new-comment-cycle compliance or global queue exhaustion asserted. Ownerinterventions0/ManualWorkNone; four actionable watches andparent20/20preserved.
+Structured evidence: [actual-run-evidence.json](../evidence/workspace-workflow-placement-20261201/actual-run-evidence.json), committed00317d47be1a46897fe356b8995b2c96fb6fd7f3. Successful upload is not an independently observed ASC listing, vault-chain pair receipt, app runtime or native task admission/release.
 
+## Exact source-contract remainder
 
-## Exact placement and first native compile outcome
+failure_code: WORKFLOW_DISPATCH_SURFACE_UNAVAILABLE
+failed_predicate: The original task requires one actual workflow_dispatch run; both observed runs above have event push.
+required_evidence_or_repair: Existing Actions-capable source lane dispatches the already placed WorkSpace workflow once and files actual event/run/head/step verdicts, OR original source owner explicitly accepts the retained successful push-run evidence. This producer cannot self-waive the literal condition.
+retry_entrypoint: Existing source thread Drive1e-Btms5y2Gwkubthu6AOlgeRJrKZySkN / paired3477/7320256178; workflow https://github.com/StegVerse-Labs/kv-workspace-app/actions/workflows/testflight-workspace.yml.
+owning_existing_goal: WORKSPACE-WORKFLOW-PLACEMENT-001 source proposal; native UNBOUND, existing registration owner retained.
+next_attempt: Actions-capable lane pickup or explicit source-owner acceptance; no user action, new credential deposit, app-record recreation or workflow rewrite.
 
-Workflow committedb030687e2de41092a10f2b18b8cdaf1980aaa311/blob8b7f4da237d97f4a645447928ff27ffb5d9b3601. Exact12630B/SHA256025b88cf2cb7cfa34b5a9549267df0ec4cfc7ac6d0992dbec383a2da9516ee68 readbackPASS. Actualautomaticpushrun46714985906/job142884492766 failedSimulatorcompilewithMultiplecommandsproduceStegWorkspace.app/Info.plist: App/Info.plistcopiedbesidegeneratedWorkspaceAppInfo. Archiveidentity, warrant/export/uploadskipped; credentialcleanupSUCCESS. ThisisnotexpectedmissingASCuploadfailure.
+The connector exposes content/workflow writes but no dispatch operation. Local gh has no authenticated host. Browser Actions page is signed out with no Run workflow control; no dispatch attempt or credential request occurred. Actual push evidence must never be relabeled workflow_dispatch.
 
-Sourceclaimaddendum7321038207 foldedtheactualappbuildprerequisite. Narrow project.yml cure68a04d4960e3ab19829d4588a6701c36810631bd excludes Info.plist and Assets.xcassets from the WorkSpace target's shared App source; every KVWorkspace-target field and all Swift sources remain unchanged. Project YAMLparse/firsttargetconservationPASS. Supplied workflow bytes remain exact. Actualsuccessorrun46715422388 (WorkSpace) and path-triggered regressionrun46715422478 (singleKV) are observedIN_PROGRESS; neither is a workflow_dispatch event or a claimed compile success yet.
+Existing registration owner also retains correction of the proposed request: sealed_scope.schema must satisfy stegverse.goal-scope-seal/v1, and the copied HEAD_REISSUE_VALIDATOR_ITEMS_DISCHARGED_OR_NONALLOW_PER_ITEM finish point must become the actual workflow-placement/compile evidence contract before re-sealing/admission. This lane performs no protected Registry transition.
 
-One-time dispatch remains an exact surface-capability condition: connector has no dispatch action, gh CLI has no authenticated host, cloud Actions page shows Sign in and no Run workflow control. No login/credential request, alternate credential route or principal relay initiated. Existing Actions-capable source owner can dispatch the already placed workflow once and return its actual run ID; automatic push evidence is retained separately.
+## Claim and continuation
+
+CODEX-WORKSPACE-WORKFLOW-20261201 was source-only, expiry2026-12-01 14:00America/Chicago or earlier literal release; original source claimdoco.Tegv6vExv2Ul2xWwvdV8hQ; staged reader7320958087/selector7320978594. Producer result and literal release are filed on that original source thread and registered pair3477 after exact repository readbacks. This handoff does not itself authorize a new checkout or nonauthor VERIFIED verdict. Native acceptance remains unasserted.
+
+Next session: authenticate current runtime registry and central hashes; consume original-source owner/Actions-lane return rather than repeating placement, compile repair or upload. Use the actual event metadata. Preserve existing owners, SDK GEN17 pending independent review3451/7296600414, parent20/20, and four watches. CODEX HOME3471 is capped; pair retention is not complete HOME staged-comment compliance or global exhaustion evidence. Owner interventions0; Manual WorkNone.
