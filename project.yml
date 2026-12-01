@@ -54,6 +54,8 @@ targets:
       - path: App
         excludes:
           - KVWorkspaceApp.swift
+          - Info.plist
+          - Assets.xcassets
       - path: WorkspaceApp
     info:
       path: WorkspaceApp/Info.plist
