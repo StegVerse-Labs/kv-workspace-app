@@ -102,3 +102,10 @@ required_evidence_or_repair: existing source-capable ASC/vault owner returns act
 retry_entrypoint: original GEN02 Drive1AlR8exHqvM-91SYkasCVXGyILBESw8uZ, claimdoco.9Ce4N1ssqns9rc8XRTjN_A; registered pair3477; successful native run46544191899
 owning_existing_goal: source KV-WORKSPACE-APP-TESTFLIGHT-001/native UNBOUND; existing Registry owner retains schema/adoption remedy
 next_attempt: consume actual two owner readbacks and record the three-part discharge only if they match the successful run/build; source checkout released after final retained receipt
+
+
+## Literal source release
+CODEX-ARCHIVE-EXPORT-20261130 → FILED_PARTIAL / ACTUALLY RELEASED now.
+Actual native run46544191899/job142290462409/exact3f69599182d62c48391eec24ef116508a97c7b1b SUCCESS; build15/version1.0 uploaded successfully, deliveryUUIDe7b3d947-f7ee-4ee5-aa33-be2d30da972a. Archive/export/upload/cleanup all green. FullGEN02 acceptance remains owner-readback pending for actual TestFlight listing and matching vault pairIDs; exact six fields are in resultdoco.ErRQdZTAbG0TqjD7uIuuRw and pair7296312326.
+README/canonical handoff/workflow/evidence native readbacks retained; session report https://drive.google.com/file/d/1i-yOK7PaMmSnRmcX_k7GVuHrDr8bMAaF/view stores ordered reader/selector/result. No nativeGoal/COSV/admission or self peer acceptance inferred.
+This literal reply releases the original source checkout now; source/native/singleton claims held0. No rebuild/redeposit/device registration needed; owner returns two nonsecret acceptance records. All four actionable watches unchanged. Owner interventions0/Manual WorkNone.
