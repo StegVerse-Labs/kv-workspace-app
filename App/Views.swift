@@ -224,26 +224,91 @@ struct KVHomeView: View {
     }
 }
 
-// MARK: - StegVA: ask over the KV's own record
+// MARK: - The KV AI Assistant: an app on a card
+//
+// The Assistant is a specific app, on this card, in every KV. The
+// member's choice lives here, in the app itself - not in the store:
+// not use it, use the free version, or an upgraded tier. Upgrades,
+// downgrades, pricing, and options are the app's own. A choice is
+// receipted in the KV; this device keeps only the surface's cache
+// of it. Off never touches the record: the vault stands regardless,
+// and the resident keeps it whether the member ever opens this app.
 
-struct AskView: View {
+struct AssistantView: View {
     @EnvironmentObject var state: AppState
+    @State private var option = "Free"
     @State private var question = ""
-    @State private var output: String?
+    @State private var askOutput: String?
+    @State private var choiceOutput: String?
+
+    private let options = ["Off", "Free", "K0", "K1", "K2", "K3", "K4"]
+    private let tierDetail: [String: String] = [
+        "K0": "K0 - $10/mo of token use, 1 KV API key.",
+        "K1": "K1 - $100/mo of token use, 3 KV API keys.",
+        "K2": "K2 - $500/mo of token use, 5 KV API keys.",
+        "K3": "K3 Developer - $2,500/mo of token use, 10 KV API keys, programmatic bridge access.",
+        "K4": "K4 - $10,000/mo of token use, 25 KV API keys.",
+    ]
+
+    private var optionKey: String {
+        "assistant_option_\(state.kvId ?? "none")"
+    }
+
+    private var detail: String {
+        switch option {
+        case "Off":
+            return "The Assistant is off for this KV. Your vault and its record stand regardless - the Assistant is yours to use or not."
+        case "Free":
+            return "The free version: this KV's own basic assistant. It answers from this KV's record, and from nowhere else; a question the record does not hold is answered at price zero, and says so."
+        default:
+            return (tierDetail[option] ?? "") + " Tiers govern limits only - spend windows and key counts - never what the Assistant can do."
+        }
+    }
 
     var body: some View {
         Form {
             Section {
-                Text("StegVA is your vault's own assistant. It answers from this KV's record, and from nowhere else; a question the record does not hold is answered at price zero, and says so.")
+                Picker("Assistant", selection: $option) {
+                    ForEach(options, id: \.self) { Text($0) }
+                }
+                Text(detail)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                Button("Record this choice in my KV") { recordChoice() }
+                if let choiceOutput { Text(choiceOutput) }
+            } header: {
+                Text("Your choice")
+            } footer: {
+                Text("Upgrade or downgrade here, in the app, at any time. A change is receipted in your KV; nothing is charged here.")
             }
-            Section("Ask") {
-                TextField("What does my record hold about...", text: $question, axis: .vertical)
-                Button("Ask") { ask() }
-                    .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
+            if option != "Off" {
+                Section("Ask") {
+                    TextField("What does my record hold about...", text: $question, axis: .vertical)
+                    Button("Ask") { ask() }
+                        .disabled(question.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                if let askOutput { Section { Text(askOutput) } }
             }
-            if let output { Section { Text(output) } }
+        }
+        .task(id: state.kvId) {
+            option = UserDefaults.standard.string(forKey: optionKey)
+                ?? "Free"
+        }
+    }
+
+    private func recordChoice() {
+        guard let kvId = state.kvId else { return }
+        let chosen = option
+        Task {
+            do {
+                let r = try await KVClient.shared.record(
+                    kvId: kvId,
+                    summary: "Assistant option set to \(chosen)",
+                    kind: "assistant_option")
+                state.standing = r.standing
+                UserDefaults.standard.set(chosen, forKey: optionKey)
+                choiceOutput = "Receipted in your KV: \(r.recorded)"
+            } catch { choiceOutput = error.localizedDescription }
         }
     }
 
@@ -252,8 +317,8 @@ struct AskView: View {
         Task {
             do {
                 let r = try await KVClient.shared.ask(kvId: kvId, question: question)
-                output = "\(r.answer)\n(price: \(r.priceMicrousd) microUSD)"
-            } catch { output = error.localizedDescription }
+                askOutput = "\(r.answer)\n(price: \(r.priceMicrousd) microUSD)"
+            } catch { askOutput = error.localizedDescription }
         }
     }
 }

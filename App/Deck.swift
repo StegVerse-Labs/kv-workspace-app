@@ -18,7 +18,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         switch self {
         case .favs: return "Favs"
         case .mykv: return "My KV"
-        case .stegva: return "StegVA"
+        case .stegva: return "KV AI Assistant"
         case .projections: return "Projections"
         case .workspace: return "StegWS"
         case .stegbrowser: return "StegBrowser"
@@ -44,11 +44,11 @@ enum DeckApp: String, CaseIterable, Identifiable {
         switch self {
         case .favs: return "The apps you live in, pinned by you."
         case .mykv: return "Your vault's standing, and recording what happens."
-        case .stegva: return "Your vault's assistant. Ask over your own record."
+        case .stegva: return "Your vault's own assistant, as an app: off, free, or upgraded, on your terms."
         case .projections: return "Views of your record that stand while they replay to it."
         case .workspace: return "Coordination across your KVs: necessity, EOS, and the fee split across branches."
         case .stegbrowser: return "The native browser. Its open pages are its working set."
-        case .store: return "Where apps join your deck, and your subscriptions live."
+        case .store: return "Where apps join your deck. The store sells apps, and nothing else."
         case .shared: return "Settings, terms, and answers - the same for every vault."
         }
     }
@@ -178,7 +178,7 @@ struct HomeView: View {
         switch app {
         case .favs: FavsDetailView()
         case .mykv: KVHomeView()
-        case .stegva: AskView()
+        case .stegva: AssistantView()
         case .projections: ProjectionsView()
         case .workspace: WorkspaceView()
         case .stegbrowser: BrowserView()

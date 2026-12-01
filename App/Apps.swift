@@ -28,25 +28,15 @@ struct FavsDetailView: View {
 
 // MARK: - KV App Store
 //
-// The store is an app in a card, and it is not adjustable. Free and
-// paid apps live here; an app joins the deck only through the store,
-// and only when the capability behind it is real. Each subscription
-// is an app here too: reviewed in detail, upgraded or downgraded at
-// any time, in the app - never in a browser.
+// The store is an app in a card, and it is not adjustable. The
+// store sells apps, and nothing else: an app joins the deck only
+// through the store, and only when the capability behind it is
+// real. It manages no subscriptions - an app's own tiers, pricing,
+// and options live in that app itself.
 
 struct StoreView: View {
     @EnvironmentObject var state: AppState
-    @State private var tier = "K0"
-    @State private var output: String?
 
-    private let tiers = ["K0", "K1", "K2", "K3", "K4"]
-    private let tierDetail: [String: String] = [
-        "K0": "K0 - $10/mo of token use, 1 KV API key.",
-        "K1": "K1 - $100/mo of token use, 3 KV API keys.",
-        "K2": "K2 - $500/mo of token use, 5 KV API keys.",
-        "K3": "K3 Developer - $2,500/mo of token use, 10 KV API keys, programmatic bridge access.",
-        "K4": "K4 - $10,000/mo of token use, 25 KV API keys.",
-    ]
     private let inDeck: [DeckApp] = [.mykv, .stegva, .projections,
                                      .stegbrowser]
     private let coming: [(String, String)] = [
@@ -62,23 +52,6 @@ struct StoreView: View {
                 ForEach(inDeck) { app in
                     Label(app.title, systemImage: app.icon)
                 }
-            }
-            Section {
-                Text("Your KV Assistant subscription lives here. Review it in detail, and upgrade or downgrade at any time.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                Picker("Assistant tier", selection: $tier) {
-                    ForEach(tiers, id: \.self) { Text($0) }
-                }
-                Text(tierDetail[tier] ?? "")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                Button("Record this change in my KV") { change() }
-                if let output { Text(output) }
-            } header: {
-                Text("Subscriptions")
-            } footer: {
-                Text("Tiers govern limits only - spend windows and key counts - never what the Assistant can do. A change is receipted in your KV; nothing is charged here.")
             }
             Section {
                 ForEach(coming, id: \.0) { item in
@@ -97,19 +70,6 @@ struct StoreView: View {
         }
     }
 
-    private func change() {
-        guard let kvId = state.kvId else { return }
-        Task {
-            do {
-                let r = try await KVClient.shared.record(
-                    kvId: kvId,
-                    summary: "Assistant subscription set to \(tier)",
-                    kind: "subscription_change")
-                state.standing = r.standing
-                output = "Receipted in your KV: \(r.recorded)"
-            } catch { output = error.localizedDescription }
-        }
-    }
 }
 
 // MARK: - Settings & More (the shared card)
