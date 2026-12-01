@@ -66,3 +66,6 @@ unsigned arm64 device archive/build11 and configuration checks. Vault REF_UNKNOW
 then stops signing; signed archive/export/upload are skipped and cleanup succeeds.
 Overall run is FAILURE. Resume signing only after the actual existing-owner
 deposit receipt; do not repeat successful pre-signing work or infer distribution.
+
+
+Current continuation: later run46526761136 successfully obtained the existing SKAP warrant release and then failed automatic development archive signing. This supersedes the REF_UNKNOWN remainder above; do not request another key deposit or register a device. Commit3f69599182d62c48391eec24ef116508a97c7b1b archives unsigned and leaves App Store distribution signing to export, as directed by the coordinator. [Run46544191899](https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46544191899) is in progress; its actual final outcome will be retained in the current handoff. Source identity remains UNBOUND and full delivery is not yet established.
