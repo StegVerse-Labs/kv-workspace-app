@@ -1,0 +1,339 @@
+{
+  "schema": "stegverse.workspace-workflow-placement-evidence/v1",
+  "source_task": "WORKSPACE-WORKFLOW-PLACEMENT-001",
+  "native_binding": "UNBOUND",
+  "authority_effect": "NONE",
+  "claim_ref": null,
+  "fence_ref": null,
+  "projection_only": true,
+  "workflow": {
+    "path": ".github/workflows/testflight-workspace.yml",
+    "bytes": 12630,
+    "sha256": "025b88cf2cb7cfa34b5a9549267df0ec4cfc7ac6d0992dbec383a2da9516ee68",
+    "blob": "8b7f4da237d97f4a645447928ff27ffb5d9b3601",
+    "placement_commit": "b030687e2de41092a10f2b18b8cdaf1980aaa311",
+    "readback_exact": true
+  },
+  "first_attempt": {
+    "run_id": 46714985906,
+    "job_id": 142884492766,
+    "event": "push",
+    "head_sha": "b030687e2de41092a10f2b18b8cdaf1980aaa311",
+    "conclusion": "failure",
+    "failed_step": "Compile the iOS app without signing credentials",
+    "failure": "Multiple commands produce StegWorkspace.app/Info.plist; App/Info.plist copied as resource beside generated target plist",
+    "cleanup": "success"
+  },
+  "prerequisite_repair": {
+    "commit": "68a04d4960e3ab19829d4588a6701c36810631bd",
+    "path": "project.yml",
+    "changes": [
+      "exclude App/Info.plist from StegWorkspace shared App sources",
+      "exclude App/Assets.xcassets from StegWorkspace shared App sources; target owns WorkspaceApp assets"
+    ],
+    "kv_target_fields_unchanged": true,
+    "swift_sources_unchanged": true,
+    "provided_workflow_unchanged": true
+  },
+  "workspace": {
+    "run_id": 46715422388,
+    "job_id": 142886061286,
+    "run_number": 2,
+    "event": "push",
+    "head_sha": "68a04d4960e3ab19829d4588a6701c36810631bd",
+    "conclusion": "success",
+    "bundle_id": "org.stegverse.workspace",
+    "version": "1.0",
+    "build": "2",
+    "delivery_uuid": "c7b9609f-cf83-46f1-8a3a-507c9a39ae4a",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-01T18:29:58Z",
+        "completed_at": "2026-12-01T18:29:59Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-01T18:29:59Z",
+        "completed_at": "2026-12-01T18:30:00Z"
+      },
+      {
+        "name": "Validate the App Store build toolchain",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-01T18:30:00Z",
+        "completed_at": "2026-12-01T18:30:04Z"
+      },
+      {
+        "name": "Generate the app icon",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-01T18:30:04Z",
+        "completed_at": "2026-12-01T18:30:07Z"
+      },
+      {
+        "name": "Install XcodeGen",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-01T18:30:07Z",
+        "completed_at": "2026-12-01T18:30:12Z"
+      },
+      {
+        "name": "Generate the Xcode project",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-01T18:30:12Z",
+        "completed_at": "2026-12-01T18:30:12Z"
+      },
+      {
+        "name": "Compile the iOS app without signing credentials",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-01T18:30:12Z",
+        "completed_at": "2026-12-01T18:30:44Z"
+      },
+      {
+        "name": "Prepare and validate archive export and upload configuration",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-01T18:30:44Z",
+        "completed_at": "2026-12-01T18:30:48Z"
+      },
+      {
+        "name": "Prepare and verify an unsigned iOS device archive",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-01T18:30:48Z",
+        "completed_at": "2026-12-01T18:31:01Z"
+      },
+      {
+        "name": "Release the signing key from the SKAP Vault (warrant)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-01T18:31:01Z",
+        "completed_at": "2026-12-01T18:31:02Z"
+      },
+      {
+        "name": "Archive unsigned for App Store distribution export",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-01T18:31:02Z",
+        "completed_at": "2026-12-01T18:31:08Z"
+      },
+      {
+        "name": "Export the IPA",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-01T18:31:08Z",
+        "completed_at": "2026-12-01T18:31:23Z"
+      },
+      {
+        "name": "Upload to TestFlight",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-01T18:31:23Z",
+        "completed_at": "2026-12-01T18:32:07Z"
+      },
+      {
+        "name": "Destroy the released credential copy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-12-01T18:32:07Z",
+        "completed_at": "2026-12-01T18:32:07Z"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28,
+        "started_at": "2026-12-01T18:32:07Z",
+        "completed_at": "2026-12-01T18:32:08Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29,
+        "started_at": "2026-12-01T18:32:08Z",
+        "completed_at": "2026-12-01T18:32:09Z"
+      }
+    ]
+  },
+  "kv_regression": {
+    "run_id": 46715422478,
+    "job_id": 142886062525,
+    "run_number": 22,
+    "event": "push",
+    "head_sha": "68a04d4960e3ab19829d4588a6701c36810631bd",
+    "conclusion": "success",
+    "delivery_uuid": "5703e563-ee77-440f-97b9-7a4ceb1655df",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-01T18:29:57Z",
+        "completed_at": "2026-12-01T18:29:58Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-01T18:29:58Z",
+        "completed_at": "2026-12-01T18:30:01Z"
+      },
+      {
+        "name": "Validate the App Store build toolchain",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-01T18:30:01Z",
+        "completed_at": "2026-12-01T18:30:06Z"
+      },
+      {
+        "name": "Generate the app icon",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-01T18:30:06Z",
+        "completed_at": "2026-12-01T18:30:10Z"
+      },
+      {
+        "name": "Install XcodeGen",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-01T18:30:10Z",
+        "completed_at": "2026-12-01T18:30:17Z"
+      },
+      {
+        "name": "Generate the Xcode project",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-01T18:30:17Z",
+        "completed_at": "2026-12-01T18:30:17Z"
+      },
+      {
+        "name": "Compile the iOS app without signing credentials",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-01T18:30:17Z",
+        "completed_at": "2026-12-01T18:31:10Z"
+      },
+      {
+        "name": "Prepare and validate archive export and upload configuration",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-01T18:31:10Z",
+        "completed_at": "2026-12-01T18:31:18Z"
+      },
+      {
+        "name": "Prepare and verify an unsigned iOS device archive",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-01T18:31:18Z",
+        "completed_at": "2026-12-01T18:31:44Z"
+      },
+      {
+        "name": "Release the signing key from the SKAP Vault (warrant)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-01T18:31:44Z",
+        "completed_at": "2026-12-01T18:31:45Z"
+      },
+      {
+        "name": "Archive unsigned for App Store distribution export",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-01T18:31:45Z",
+        "completed_at": "2026-12-01T18:31:56Z"
+      },
+      {
+        "name": "Export the IPA",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-01T18:31:56Z",
+        "completed_at": "2026-12-01T18:32:13Z"
+      },
+      {
+        "name": "Upload to TestFlight",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-01T18:32:13Z",
+        "completed_at": "2026-12-01T18:32:53Z"
+      },
+      {
+        "name": "Destroy the released credential copy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-12-01T18:32:53Z",
+        "completed_at": "2026-12-01T18:32:53Z"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28,
+        "started_at": "2026-12-01T18:32:53Z",
+        "completed_at": "2026-12-01T18:32:55Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29,
+        "started_at": "2026-12-01T18:32:55Z",
+        "completed_at": "2026-12-01T18:32:57Z"
+      }
+    ]
+  },
+  "literal_workflow_dispatch": {
+    "observed": false,
+    "attempted_count": 0,
+    "condition": "Connected tools expose no dispatch action; gh CLI has no authenticated host; cloud GitHub page signed out. No credentials or sign-in relay requested.",
+    "remediation": "Existing Actions-capable lane dispatches existing workflow once and returns event/run ID, or original source owner explicitly accepts actual push-run evidence."
+  },
+  "acceptance_bounds": {
+    "compile_and_archive_identity_proven": true,
+    "export_and_upload_proven": true,
+    "app_store_testflight_listing_observed": false,
+    "vault_chain_pair_ids_observed": false,
+    "full_literal_dispatch_contract_discharged": false
+  },
+  "local_checks": [
+    "exact workflow SHA and bytes",
+    "YAML parse",
+    "all shell blocks bash -n",
+    "embedded Python AST parse",
+    "project first-target conservation"
+  ]
+}
