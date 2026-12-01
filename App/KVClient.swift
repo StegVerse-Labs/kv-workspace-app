@@ -92,6 +92,27 @@ final class KVClient {
                                  "source": "device files", "mode": "copy"])
     }
 
+    /// Fetch a file's bytes back from the KV so it can be viewed
+    /// on this device. The bytes land in the app's temporary
+    /// directory for the viewer; the KV's copy is the standing one.
+    func downloadFile(kvId: String, file: ImportedFile) async throws -> URL {
+        let path = "api/files/download?kv_id=\(kvId)&act_id=\(file.actId)"
+        var req = URLRequest(url: baseURL.appendingPathComponent(path))
+        req.httpMethod = "GET"
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        if let http = resp as? HTTPURLResponse, http.statusCode != 200 {
+            if let err = try? decoder.decode(APIError.self, from: data) {
+                throw ClientError.server(err.error)
+            }
+            throw ClientError.server("download failed (\(http.statusCode))")
+        }
+        let name = file.filename ?? "file"
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(name)
+        try data.write(to: url, options: .atomic)
+        return url
+    }
+
     func kvs() async throws -> KVsResponse {
         try await request("api/kvs")
     }

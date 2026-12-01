@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
+import QuickLook
 
 // The app supports iOS 16; ContentUnavailableView requires iOS 17.
 private struct NoKVOpenView: View {
@@ -204,6 +205,40 @@ struct WorkspaceAppButton: View {
 
 // MARK: - My KV: standing + record
 
+/// A downloaded file ready to be shown by the system viewer.
+struct PreviewFile: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+/// The system preview (QuickLook): PDFs render, images show,
+/// text reads - the viewer suited to the file's own kind.
+struct QuickLookPreview: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> QLPreviewController {
+        let controller = QLPreviewController()
+        controller.dataSource = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ controller: QLPreviewController,
+                                context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(url: url) }
+
+    final class Coordinator: NSObject, QLPreviewControllerDataSource {
+        let url: URL
+        init(url: URL) { self.url = url }
+        func numberOfPreviewItems(
+            in controller: QLPreviewController) -> Int { 1 }
+        func previewController(_ controller: QLPreviewController,
+                               previewItemAt index: Int) -> QLPreviewItem {
+            url as NSURL
+        }
+    }
+}
+
 struct KVHomeView: View {
     @EnvironmentObject var state: AppState
     @State private var summary = ""
@@ -212,6 +247,7 @@ struct KVHomeView: View {
     @State private var files: [ImportedFile] = []
     @State private var importing = false
     @State private var fileOutput: String?
+    @State private var previewItem: PreviewFile?
 
     var body: some View {
         Group {
@@ -245,11 +281,16 @@ struct KVHomeView: View {
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(files) { f in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(f.filename ?? "file")
-                                Text("\(f.bytes ?? 0) bytes, brought in from \(f.source ?? "another location")")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                            Button { openFile(f) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(f.filename ?? "file")
+                                        .foregroundStyle(.primary)
+                                    Text("\(f.bytes ?? 0) bytes, brought in from \(f.source ?? "another location")")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                    Text("Tap to view")
+                                        .font(.footnote)
+                                }
                             }
                         }
                         Button("Move or copy a file into your KV") {
@@ -271,6 +312,20 @@ struct KVHomeView: View {
         .fileImporter(isPresented: $importing,
                       allowedContentTypes: [.item]) { result in
             importPicked(result)
+        }
+        .sheet(item: $previewItem) { item in
+            QuickLookPreview(url: item.url)
+        }
+    }
+
+    private func openFile(_ f: ImportedFile) {
+        guard let kvId = state.kvId else { return }
+        Task {
+            do {
+                let url = try await KVClient.shared.downloadFile(
+                    kvId: kvId, file: f)
+                previewItem = PreviewFile(url: url)
+            } catch { fileOutput = error.localizedDescription }
         }
     }
 
