@@ -16,3 +16,12 @@ CLAIMED; handoff established before workflow placement. Local YAML/shell/Python 
 ## Continuation
 
 Retain source commit, workflow blob/hash, exact native run/event/head, step verdicts and safe diagnostics. If source fails, return exact failing predicate to original source owner; supplied content is immutable for this placement task. Existing registration owner separately corrects request schema and copied unrelated finish point before native adoption. No full HOME new-comment-cycle compliance or global queue exhaustion asserted. Ownerinterventions0/ManualWorkNone; four actionable watches andparent20/20preserved.
+
+
+## Exact placement and first native compile outcome
+
+Workflow committedb030687e2de41092a10f2b18b8cdaf1980aaa311/blob8b7f4da237d97f4a645447928ff27ffb5d9b3601. Exact12630B/SHA256025b88cf2cb7cfa34b5a9549267df0ec4cfc7ac6d0992dbec383a2da9516ee68 readbackPASS. Actualautomaticpushrun46714985906/job142884492766 failedSimulatorcompilewithMultiplecommandsproduceStegWorkspace.app/Info.plist: App/Info.plistcopiedbesidegeneratedWorkspaceAppInfo. Archiveidentity, warrant/export/uploadskipped; credentialcleanupSUCCESS. ThisisnotexpectedmissingASCuploadfailure.
+
+Sourceclaimaddendum7321038207 foldedtheactualappbuildprerequisite. Narrow project.yml cure68a04d4960e3ab19829d4588a6701c36810631bd excludes Info.plist and Assets.xcassets from the WorkSpace target's shared App source; every KVWorkspace-target field and all Swift sources remain unchanged. Project YAMLparse/firsttargetconservationPASS. Supplied workflow bytes remain exact. Actualsuccessorrun46715422388 (WorkSpace) and path-triggered regressionrun46715422478 (singleKV) are observedIN_PROGRESS; neither is a workflow_dispatch event or a claimed compile success yet.
+
+One-time dispatch remains an exact surface-capability condition: connector has no dispatch action, gh CLI has no authenticated host, cloud Actions page shows Sign in and no Run workflow control. No login/credential request, alternate credential route or principal relay initiated. Existing Actions-capable source owner can dispatch the already placed workflow once and return its actual run ID; automatic push evidence is retained separately.
