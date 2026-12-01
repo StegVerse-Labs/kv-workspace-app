@@ -1,0 +1,161 @@
+{
+  "schema": "stegverse.codex-testflight-archive-export-evidence/v1",
+  "record_only": true,
+  "source_task": "KV-WORKSPACE-APP-TESTFLIGHT-001",
+  "native_binding": "UNBOUND",
+  "coordination_authority": "NONE",
+  "claim_ref": null,
+  "fence_ref": null,
+  "projection_only": true,
+  "workflow_commit": "3f69599182d62c48391eec24ef116508a97c7b1b",
+  "workflow_blob": "27074f8e84ae06c66049df95023ce62ec7282a41",
+  "workflow_sha256": "f2a6624cc2681919f4666e6c3dda94506ba13e0375c06fa2b6a014d48cfc976a",
+  "workflow_bytes": 12561,
+  "run_id": 46544191899,
+  "job_id": 142290462409,
+  "run_number": 15,
+  "job_conclusion": "success",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-12-01T00:19:09Z",
+      "completed_at": "2026-12-01T00:19:10Z"
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-12-01T00:19:10Z",
+      "completed_at": "2026-12-01T00:19:11Z"
+    },
+    {
+      "name": "Validate the App Store build toolchain",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-12-01T00:19:11Z",
+      "completed_at": "2026-12-01T00:19:15Z"
+    },
+    {
+      "name": "Generate the app icon",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-12-01T00:19:15Z",
+      "completed_at": "2026-12-01T00:19:21Z"
+    },
+    {
+      "name": "Install XcodeGen",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-12-01T00:19:21Z",
+      "completed_at": "2026-12-01T00:19:27Z"
+    },
+    {
+      "name": "Generate the Xcode project",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-12-01T00:19:27Z",
+      "completed_at": "2026-12-01T00:19:27Z"
+    },
+    {
+      "name": "Compile the iOS app without signing credentials",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-12-01T00:19:27Z",
+      "completed_at": "2026-12-01T00:21:03Z"
+    },
+    {
+      "name": "Prepare and validate archive export and upload configuration",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-12-01T00:21:03Z",
+      "completed_at": "2026-12-01T00:21:10Z"
+    },
+    {
+      "name": "Prepare and verify an unsigned iOS device archive",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-12-01T00:21:10Z",
+      "completed_at": "2026-12-01T00:21:32Z"
+    },
+    {
+      "name": "Release the signing key from the SKAP Vault (warrant)",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-12-01T00:21:32Z",
+      "completed_at": "2026-12-01T00:21:33Z"
+    },
+    {
+      "name": "Archive unsigned for App Store distribution export",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11,
+      "started_at": "2026-12-01T00:21:33Z",
+      "completed_at": "2026-12-01T00:21:41Z"
+    },
+    {
+      "name": "Export the IPA",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12,
+      "started_at": "2026-12-01T00:21:41Z",
+      "completed_at": "2026-12-01T00:22:00Z"
+    },
+    {
+      "name": "Upload to TestFlight",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13,
+      "started_at": "2026-12-01T00:22:00Z",
+      "completed_at": "2026-12-01T00:22:57Z"
+    },
+    {
+      "name": "Destroy the released credential copy",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14,
+      "started_at": "2026-12-01T00:22:57Z",
+      "completed_at": "2026-12-01T00:22:58Z"
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28,
+      "started_at": "2026-12-01T00:22:58Z",
+      "completed_at": "2026-12-01T00:22:59Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 29,
+      "started_at": "2026-12-01T00:22:59Z",
+      "completed_at": "2026-12-01T00:23:01Z"
+    }
+  ],
+  "local_validation": [
+    "YAML parsed",
+    "all shell blocks bash -n PASS",
+    "embedded Python AST parse PASS",
+    "unsigned archive override check PASS"
+  ],
+  "acceptance": {
+    "workflow_success": true,
+    "upload_step_success": true,
+    "app_store_connect_testflight_listing_observed": false,
+    "matching_skap_chain_pair_ids_observed": false
+  },
+  "remaining_owner_action": "Existing coordinator/custody owner returns actual App Store Connect TestFlight listing for org.stegverse.kvworkspace build15 and matching tvc-warrant:github-oidc release pair IDs for run46544191899; no key deposit or device registration requested."
+}
