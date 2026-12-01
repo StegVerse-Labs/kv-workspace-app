@@ -72,3 +72,10 @@ Current continuation: later run46526761136 successfully obtained the existing SK
 
 
 Observed final outcome: [run46544191899](https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46544191899) on exact3f69599182d62c48391eec24ef116508a97c7b1b completed **SUCCESS**. Archive, distribution IPA export, TestFlight upload and credential cleanup passed; org.stegverse.kvworkspace version1.0/build15, upload delivery e7b3d947-f7ee-4ee5-aa33-be2d30da972a. [Structured run evidence](evidence/testflight-20261130/archive-export-run15.json). Actual ASC/TestFlight listing and matching vault chain pair IDs still require the existing owner's readback; complete delivery acceptance is not yet asserted. No repeat upload or key redeposit is requested.
+
+
+## WorkSpace target workflow placement — 2026-12-01
+
+The separate StegWorkspace target uses bundle org.stegverse.workspace and the supplied workflow at `.github/workflows/testflight-workspace.yml`. The placed workflow is exact12630B/SHA256025b88cf2cb7cfa34b5a9549267df0ec4cfc7ac6d0992dbec383a2da9516ee68, commitb030687e2de41092a10f2b18b8cdaf1980aaa311. Its push trigger started [run46714985906](https://github.com/StegVerse-Labs/kv-workspace-app/actions/runs/46714985906); final compile/archive/upload verdict is retained in [the placement handoff](docs/WORKSPACE_WORKFLOW_PLACEMENT_MIRROR_HANDOFF.md). An upload failure caused by the separate App Store Connect record is expected by the original task and must be graded separately from compilation. No app-record creation, new key deposit or existing single-KV build replay is requested by placement.
+
+The current connected GitHub tools can place workflow files but expose no workflow_dispatch action; the CLI is unauthenticated and the cloud Actions page is signed out. The original requested manual-dispatch event is not inferred from an automatic push run. Existing Actions-capable owner can dispatch the already-placed workflow once and return the exact run ID; no user sign-in relay is requested. Source task WORKSPACE-WORKFLOW-PLACEMENT-001 is an existing registration proposal, not an admitted native task at observedG353.
