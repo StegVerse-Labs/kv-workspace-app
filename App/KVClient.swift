@@ -85,11 +85,20 @@ final class KVClient {
     }
 
     func importFile(kvId: String, filename: String,
-                    data: Data) async throws -> ImportResponse {
+                    data: Data,
+                    source: String = "device files") async throws -> ImportResponse {
         try await request("api/files/import", method: "POST",
                           body: ["kv_id": kvId, "filename": filename,
                                  "content_b64": data.base64EncodedString(),
-                                 "source": "device files", "mode": "copy"])
+                                 "source": source, "mode": "copy"])
+    }
+
+    /// Rebuild a file in its appropriate form - the same content
+    /// under its true extension or plainly re-encoded - as a new
+    /// receipted file. The original stands untouched.
+    func rebuildFile(kvId: String, actId: String) async throws -> ImportResponse {
+        try await request("api/files/rebuild", method: "POST",
+                          body: ["kv_id": kvId, "act_id": actId])
     }
 
     /// Fetch a file's bytes back from the KV so it can be viewed

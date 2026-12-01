@@ -19,6 +19,18 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Apps inside the My KV container, pinned to Favs by the
+    /// member. The container itself is never pinned; its apps are.
+    @Published var mykvPins: [String] {
+        didSet {
+            UserDefaults.standard.set(mykvPins, forKey: "mykv_pins")
+        }
+    }
+
+    /// A container app Favs has asked My KV to open at. My KV
+    /// consumes it when it appears and clears it.
+    @Published var pendingMyKVApp: String?
+
     /// True in the WorkSpace app: any KV may open, the header
     /// switches across all of them, and the deck carries the
     /// coordination card. False in the single-KV app.
@@ -31,6 +43,8 @@ final class AppState: ObservableObject {
         let saved = UserDefaults.standard.stringArray(forKey: "deck_favs")
             ?? []
         favs = saved.compactMap(DeckApp.init(rawValue:))
+        mykvPins = UserDefaults.standard.stringArray(
+            forKey: "mykv_pins") ?? []
     }
 
     func toggleFav(_ app: DeckApp) {
@@ -38,6 +52,14 @@ final class AppState: ObservableObject {
             favs.removeAll { $0 == app }
         } else {
             favs.append(app)
+        }
+    }
+
+    func toggleMyKVPin(_ id: String) {
+        if mykvPins.contains(id) {
+            mykvPins.removeAll { $0 == id }
+        } else {
+            mykvPins.append(id)
         }
     }
 

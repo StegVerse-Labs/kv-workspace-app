@@ -10,15 +10,33 @@ struct FavsDetailView: View {
 
     var body: some View {
         Form {
-            if state.favs.isEmpty {
+            if state.favs.isEmpty && state.mykvPins.isEmpty {
                 Text("Nothing pinned yet. Long-press any app card to pin it here.")
                     .foregroundStyle(.secondary)
-            } else {
-                ForEach(state.favs) { fav in
-                    Button {
-                        state.openApp = fav
-                    } label: {
-                        Label(fav.title, systemImage: fav.icon)
+            }
+            if !state.favs.isEmpty {
+                Section {
+                    ForEach(state.favs) { fav in
+                        Button {
+                            state.openApp = fav
+                        } label: {
+                            Label(fav.title, systemImage: fav.icon)
+                        }
+                    }
+                }
+            }
+            if !state.mykvPins.isEmpty {
+                Section("From My KV") {
+                    ForEach(state.mykvPins, id: \.self) { pin in
+                        Button {
+                            state.pendingMyKVApp = pin
+                            state.openApp = .mykv
+                        } label: {
+                            Label(ContainerApp(rawValue: pin)?.title
+                                  ?? pin,
+                                  systemImage: ContainerApp(
+                                      rawValue: pin)?.icon ?? "app")
+                        }
                     }
                 }
             }

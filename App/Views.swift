@@ -239,93 +239,202 @@ struct QuickLookPreview: UIViewControllerRepresentable {
     }
 }
 
+// MARK: - The My KV container
+//
+// My KV is a container, the way a phone's home screen is: it
+// maintains the member's own apps - My Info, Contacts, Photos,
+// Music, Videos, Documents, Files, Transfer, MyVA - each an app
+// to open, each doing what is fundamental to its kind. The file
+// apps gather the KV's files by what their content actually is,
+// read from the content itself at the door, never from a name.
+// These apps can be pinned to Favs; the container itself cannot.
+
+enum ContainerApp: String, CaseIterable, Identifiable {
+    case info, contacts, photos, music, videos, documents, files,
+         transfer, myva
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .info: return "My Info"
+        case .contacts: return "Contacts"
+        case .photos: return "Photos"
+        case .music: return "Music"
+        case .videos: return "Videos"
+        case .documents: return "Documents"
+        case .files: return "Files"
+        case .transfer: return "Transfer"
+        case .myva: return "MyVA"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .info: return "person.text.rectangle"
+        case .contacts: return "person.2"
+        case .photos: return "photo"
+        case .music: return "music.note"
+        case .videos: return "video"
+        case .documents: return "doc.text"
+        case .files: return "folder"
+        case .transfer: return "square.and.arrow.down"
+        case .myva: return "sparkles"
+        }
+    }
+
+    /// The content kind this app gathers; nil for the apps that
+    /// are not a gathering of files.
+    var contentKind: String? {
+        switch self {
+        case .contacts: return "contact"
+        case .photos: return "photo"
+        case .music: return "audio"
+        case .videos: return "video"
+        case .documents: return "document"
+        default: return nil
+        }
+    }
+
+    var emptyText: String {
+        switch self {
+        case .contacts:
+            return "No contacts in your KV yet. Contact cards you bring in will stand here."
+        case .photos:
+            return "No photos in your KV yet. Photos you bring in will stand here."
+        case .music:
+            return "No music in your KV yet. Songs and recordings you bring in will stand here."
+        case .videos:
+            return "No videos in your KV yet. Videos you bring in will stand here."
+        case .documents:
+            return "No documents in your KV yet. Documents you bring in will stand here."
+        default:
+            return "Nothing here yet."
+        }
+    }
+}
+
 struct KVHomeView: View {
     @EnvironmentObject var state: AppState
-    @State private var summary = ""
-    @State private var kind = ""
-    @State private var output: String?
     @State private var files: [ImportedFile] = []
-    @State private var importing = false
-    @State private var fileOutput: String?
     @State private var previewItem: PreviewFile?
+    @State private var open: ContainerApp?
+    @State private var openError: String?
+
+    private let columns = [GridItem(.adaptive(minimum: 96),
+                                    spacing: 16)]
 
     var body: some View {
         Group {
             if let s = state.standing {
-                Form {
-                    Section("Standing") { StandingView(standing: s) }
-                    if let c = s.continuity,
-                       let d = c.devices[KVClient.deviceId] {
-                        Section("This device") {
-                            Text("Backups recorded: \(d.backups)")
-                            Text("Installs recorded: \(d.installs)")
-                            Text("This device's view: \(d.freshness.lowercased())")
-                            if d.openExpectation != nil {
-                                Text("A backup stands with no install after it yet - expected, not required.")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                if let app = open {
+                    VStack(spacing: 0) {
+                        HStack {
+                            Button {
+                                open = nil
+                            } label: {
+                                Label("My KV",
+                                      systemImage: "chevron.left")
                             }
+                            Spacer()
+                            Text(app.title).font(.headline)
+                            Spacer()
+                            Color.clear.frame(width: 70)
                         }
-                    }
-                    Section("Record an act") {
-                        TextField("What happened, in one line", text: $summary)
-                        TextField("Kind (optional)", text: $kind)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                        Button("Record act") { record() }
-                            .disabled(summary.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                    Section {
-                        if files.isEmpty {
-                            Text("No files in your KV yet.")
+                        .padding(.horizontal)
+                        .padding(.vertical, 8)
+                        if let openError {
+                            Text(openError)
+                                .font(.footnote)
                                 .foregroundStyle(.secondary)
+                                .padding(.horizontal)
                         }
-                        ForEach(files) { f in
-                            Button { openFile(f) } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(f.filename ?? "file")
-                                        .foregroundStyle(.primary)
-                                    Text("\(f.bytes ?? 0) bytes, brought in from \(f.source ?? "another location")")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                    Text("Tap to view")
-                                        .font(.footnote)
-                                }
-                            }
-                        }
-                        Button("Move or copy a file into your KV") {
-                            importing = true
-                        }
-                        if let fileOutput { Text(fileOutput) }
-                    } header: {
-                        Text("Files in your KV")
-                    } footer: {
-                        Text("Files can come into your KV from any other location. Bringing one in is receipted, like everything else here.")
+                        Divider()
+                        containerScreen(app, standing: s)
                     }
-                    if let output { Section { Text(output) } }
+                } else {
+                    homeScreen
                 }
             } else {
                 NoKVOpenView(systemImage: "archivebox")
             }
         }
         .task { await loadFiles() }
-        .fileImporter(isPresented: $importing,
-                      allowedContentTypes: [.item]) { result in
-            importPicked(result)
-        }
+        .onAppear { consumePending() }
+        .onChange(of: state.pendingMyKVApp) { _ in consumePending() }
         .sheet(item: $previewItem) { item in
             QuickLookPreview(url: item.url)
         }
     }
 
-    private func openFile(_ f: ImportedFile) {
-        guard let kvId = state.kvId else { return }
-        Task {
-            do {
-                let url = try await KVClient.shared.downloadFile(
-                    kvId: kvId, file: f)
-                previewItem = PreviewFile(url: url)
-            } catch { fileOutput = error.localizedDescription }
+    private var homeScreen: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 20) {
+                ForEach(ContainerApp.allCases) { app in
+                    Button {
+                        open = app
+                    } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: app.icon)
+                                .font(.system(size: 26))
+                                .frame(width: 58, height: 58)
+                                .background(
+                                    Color.secondary.opacity(0.15))
+                                .clipShape(RoundedRectangle(
+                                    cornerRadius: 14))
+                            Text(app.title)
+                                .font(.footnote)
+                                .foregroundStyle(.primary)
+                        }
+                    }
+                    .contextMenu {
+                        Button {
+                            state.toggleMyKVPin(app.rawValue)
+                        } label: {
+                            Label(state.mykvPins.contains(app.rawValue)
+                                  ? "Unpin from Favs" : "Pin to Favs",
+                                  systemImage: state.mykvPins
+                                      .contains(app.rawValue)
+                                      ? "pin.slash" : "pin")
+                        }
+                    }
+                }
+            }
+            .padding()
+        }
+    }
+
+    @ViewBuilder
+    private func containerScreen(_ app: ContainerApp,
+                                 standing: Standing) -> some View {
+        switch app {
+        case .info:
+            MyInfoView(standing: standing)
+        case .myva:
+            MyVAView()
+        case .transfer:
+            TransferView(files: files,
+                         onChanged: { await loadFiles() })
+        case .files:
+            KindFilesView(app: app, files: files,
+                          onOpen: openFile,
+                          onChanged: { await loadFiles() })
+        default:
+            KindFilesView(
+                app: app,
+                files: files.filter {
+                    $0.contentKind == app.contentKind
+                },
+                onOpen: openFile,
+                onChanged: { await loadFiles() })
+        }
+    }
+
+    private func consumePending() {
+        if let p = state.pendingMyKVApp,
+           let app = ContainerApp(rawValue: p) {
+            open = app
+            state.pendingMyKVApp = nil
         }
     }
 
@@ -336,25 +445,55 @@ struct KVHomeView: View {
         }
     }
 
-    private func importPicked(_ result: Result<URL, Error>) {
-        guard let kvId = state.kvId,
-              case .success(let url) = result else { return }
+    private func openFile(_ f: ImportedFile) {
+        guard let kvId = state.kvId else { return }
         Task {
             do {
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer {
-                    if scoped { url.stopAccessingSecurityScopedResource() }
+                let url = try await KVClient.shared.downloadFile(
+                    kvId: kvId, file: f)
+                previewItem = PreviewFile(url: url)
+            } catch {
+                openError = error.localizedDescription
+            }
+        }
+    }
+}
+
+// MARK: - My Info: the KV's standing, this device, recording
+
+struct MyInfoView: View {
+    @EnvironmentObject var state: AppState
+    let standing: Standing
+    @State private var summary = ""
+    @State private var kind = ""
+    @State private var output: String?
+
+    var body: some View {
+        Form {
+            Section("Standing") { StandingView(standing: standing) }
+            if let c = standing.continuity,
+               let d = c.devices[KVClient.deviceId] {
+                Section("This device") {
+                    Text("Backups recorded: \(d.backups)")
+                    Text("Installs recorded: \(d.installs)")
+                    Text("This device's view: \(d.freshness.lowercased())")
+                    if d.openExpectation != nil {
+                        Text("A backup stands with no install after it yet - expected, not required.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-                let data = try Data(contentsOf: url)
-                let r = try await KVClient.shared.importFile(
-                    kvId: kvId, filename: url.lastPathComponent,
-                    data: data)
-                state.standing = r.standing
-                fileOutput = r.idempotentReplay
-                    ? "That file already stands in your KV."
-                    : "Brought into your KV and receipted: \(r.imported)"
-                await loadFiles()
-            } catch { fileOutput = error.localizedDescription }
+            }
+            Section("Record an act") {
+                TextField("What happened, in one line", text: $summary)
+                TextField("Kind (optional)", text: $kind)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Record act") { record() }
+                    .disabled(summary.trimmingCharacters(
+                        in: .whitespaces).isEmpty)
+            }
+            if let output { Section { Text(output) } }
         }
     }
 
@@ -370,6 +509,193 @@ struct KVHomeView: View {
                 output = "Recorded as a receipt pair: \(r.recorded)"
             } catch { output = error.localizedDescription }
         }
+    }
+}
+
+// MARK: - A gathering of files, by what their content is
+
+struct KindFilesView: View {
+    @EnvironmentObject var state: AppState
+    let app: ContainerApp
+    let files: [ImportedFile]
+    let onOpen: (ImportedFile) -> Void
+    let onChanged: () async -> Void
+    @State private var note: String?
+
+    var body: some View {
+        Form {
+            if files.isEmpty {
+                Text(app == .files
+                     ? "No files in your KV yet. Bring one in with Transfer, and it will stand here."
+                     : app.emptyText)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(files) { f in
+                VStack(alignment: .leading, spacing: 3) {
+                    Button { onOpen(f) } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(f.filename ?? "file")
+                                .foregroundStyle(.primary)
+                            Text("\(f.evident ?? "A file") - \(f.bytes ?? 0) bytes")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                            Text("Tap to view")
+                                .font(.footnote)
+                        }
+                    }
+                    if let d = f.dissolved {
+                        Text("It arrived inside \(d); the content itself is what stands here.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let offer = f.rebuildOffer {
+                        Text(offer)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        Button("Rebuild it") { rebuild(f) }
+                    }
+                }
+            }
+            if let note { Section { Text(note) } }
+        }
+    }
+
+    private func rebuild(_ f: ImportedFile) {
+        guard let kvId = state.kvId else { return }
+        Task {
+            do {
+                let r = try await KVClient.shared.rebuildFile(
+                    kvId: kvId, actId: f.actId)
+                note = "Rebuilt and receipted: \(r.imported). The original stands untouched."
+                await onChanged()
+            } catch { note = error.localizedDescription }
+        }
+    }
+}
+
+// MARK: - Transfer: bringing files in is its own app
+//
+// A file can come from anywhere - chosen from the device, or
+// copied somewhere and pasted here. However it arrives, the KV
+// reads what it actually is, dissolves any wrapper around it,
+// and receipts the content itself.
+
+struct TransferView: View {
+    @EnvironmentObject var state: AppState
+    let files: [ImportedFile]
+    let onChanged: () async -> Void
+    @State private var choosing = false
+    @State private var output: String?
+
+    var body: some View {
+        Form {
+            Section {
+                Button("Choose a file to bring in") { choosing = true }
+                Button("Paste a copied file") { paste() }
+                if let output { Text(output) }
+            } header: {
+                Text("Bring files into your KV")
+            } footer: {
+                Text("Bringing a file in is receipted, like everything else here.")
+            }
+            if !files.isEmpty {
+                Section("Recently brought in") {
+                    ForEach(Array(files.suffix(5).reversed())) { f in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(f.filename ?? "file")
+                            Text(f.evident ?? "")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .fileImporter(isPresented: $choosing,
+                      allowedContentTypes: [.item]) { result in
+            importPicked(result)
+        }
+    }
+
+    private func importPicked(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer {
+            if scoped { url.stopAccessingSecurityScopedResource() }
+        }
+        guard let data = try? Data(contentsOf: url) else { return }
+        let name = url.lastPathComponent
+        Task {
+            await doImport(data: data, name: name,
+                           source: "device files")
+        }
+    }
+
+    private func paste() {
+        let board = UIPasteboard.general
+        if !board.itemProviders.isEmpty {
+            output = "Bringing in what you copied..."
+            for provider in board.itemProviders {
+                provider.loadFileRepresentation(
+                    forTypeIdentifier: UTType.data.identifier
+                ) { url, _ in
+                    guard let url,
+                          let data = try? Data(contentsOf: url)
+                    else { return }
+                    let name = provider.suggestedName
+                        ?? url.lastPathComponent
+                    Task {
+                        await doImport(data: data, name: name,
+                                       source: "paste")
+                    }
+                }
+            }
+        } else if let text = board.string, !text.isEmpty {
+            Task {
+                await doImport(data: Data(text.utf8),
+                               name: "Pasted text.txt",
+                               source: "paste")
+            }
+        } else {
+            output = "Nothing is copied right now. Copy a file or some text, then paste it here."
+        }
+    }
+
+    private func doImport(data: Data, name: String,
+                          source: String) async {
+        guard let kvId = state.kvId else { return }
+        do {
+            let r = try await KVClient.shared.importFile(
+                kvId: kvId, filename: name, data: data,
+                source: source)
+            state.standing = r.standing
+            var line = r.idempotentReplay
+                ? "That file already stands in your KV."
+                : "Brought in: \(r.evident ?? "a file") - receipted \(r.imported)."
+            if let d = r.dissolved {
+                line += " It arrived inside \(d); the content itself is what stands."
+            }
+            if let offer = r.rebuildOffer {
+                line += " \(offer) You can rebuild it from its place among your files."
+            }
+            output = line
+            await onChanged()
+        } catch { output = error.localizedDescription }
+    }
+}
+
+// MARK: - MyVA
+
+struct MyVAView: View {
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "sparkles").font(.system(size: 40))
+            Text("MyVA").font(.title2.weight(.semibold))
+            Text("MyVA stands here in your KV.")
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

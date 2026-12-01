@@ -298,25 +298,41 @@ struct CardFace: View {
 
     private var favsList: some View {
         VStack(spacing: 10) {
-            if state.favs.isEmpty {
+            if state.favs.isEmpty && state.mykvPins.isEmpty {
                 Text("Long-press any app card to pin it here.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-            } else {
-                ForEach(state.favs) { fav in
-                    Button {
-                        state.openApp = fav
-                    } label: {
-                        HStack {
-                            Image(systemName: fav.icon)
-                            Text(fav.title)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .foregroundStyle(.secondary)
-                        }
+            }
+            ForEach(state.favs) { fav in
+                Button {
+                    state.openApp = fav
+                } label: {
+                    HStack {
+                        Image(systemName: fav.icon)
+                        Text(fav.title)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.bordered)
                 }
+                .buttonStyle(.bordered)
+            }
+            ForEach(state.mykvPins, id: \.self) { pin in
+                Button {
+                    state.pendingMyKVApp = pin
+                    state.openApp = .mykv
+                } label: {
+                    HStack {
+                        Image(systemName: ContainerApp(
+                            rawValue: pin)?.icon ?? "app")
+                        Text(ContainerApp(rawValue: pin)?.title
+                             ?? pin)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .buttonStyle(.bordered)
             }
         }
     }

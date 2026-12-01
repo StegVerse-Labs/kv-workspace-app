@@ -59,6 +59,11 @@ struct ImportedFile: Codable, Identifiable {
     let bytes: Int?
     let source: String?
     let mode: String?
+    let contentKind: String?
+    let contentFormat: String?
+    let evident: String?
+    let dissolved: String?
+    let rebuildOffer: String?
     let ts: String?
 }
 
@@ -72,6 +77,9 @@ struct ImportResponse: Codable {
     let idempotentReplay: Bool
     let sha256: String
     let bytes: Int
+    let evident: String?
+    let dissolved: String?
+    let rebuildOffer: String?
     let standing: Standing
 }
 
