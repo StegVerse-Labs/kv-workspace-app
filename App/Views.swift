@@ -1,6 +1,5 @@
 import SwiftUI
-
-private let kvClasses = ["MyKV", "OrgKV", "CompanyKV", "GovKV", "EDUKV"]
+import UIKit
 
 // The app supports iOS 16; ContentUnavailableView requires iOS 17.
 private struct NoKVOpenView: View {
@@ -23,11 +22,26 @@ private struct NoKVOpenView: View {
 
 
 // MARK: - Enter
+//
+// Entry is a name, and nothing else. The name is a lookup, never a
+// credential: it elicits the check that the KV's storage location is
+// connected. Connected is the verification. Not connected, the answer
+// is "Please connect your KV storage location." and nothing opens.
+// This app opens only a personal KV; a name standing over more KVs
+// gets that stated plainly, with Continue or the WorkSpace app.
+
+enum EntryPhase {
+    case idle
+    case connectStorage
+    case download
+    case multiKV(personal: RecognizedKV, others: [RecognizedKV])
+    case noPersonal(others: [RecognizedKV])
+}
 
 struct EnterView: View {
     @EnvironmentObject var state: AppState
     @State private var handle = ""
-    @State private var kvClass = "MyKV"
+    @State private var phase: EntryPhase = .idle
     @State private var message: String?
     @State private var busy = false
 
@@ -35,17 +49,38 @@ struct EnterView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Your handle", text: $handle)
+                    TextField("Your name", text: $handle)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    Picker("Kind of Vault", selection: $kvClass) {
-                        ForEach(kvClasses, id: \.self) { Text($0) }
-                    }
                 } footer: {
-                    Text("One card. First entry stands your KV up as a transition. Re-entry returns the same KV.")
+                    Text("Your name only. This app opens your personal KV.")
                 }
-                Button(busy ? "Entering..." : "Enter") { enter() }
+                Button(busy ? "Checking..." : "Enter") { lookup() }
                     .disabled(busy || handle.trimmingCharacters(in: .whitespaces).isEmpty)
+                switch phase {
+                case .idle:
+                    EmptyView()
+                case .connectStorage:
+                    Section {
+                        Text("Please connect your KV storage location.")
+                    }
+                case .download:
+                    Section {
+                        Button("Download your KV") { download() }
+                    }
+                case .multiKV(let personal, let others):
+                    Section {
+                        Text("This app opens only a personal KV. Your name also stands over \(others.map(\.kvClass).joined(separator: ", ")). For all of your KVs, use the WorkSpace app.")
+                        Button("Continue with your personal KV") { open(personal) }
+                        WorkspaceAppButton()
+                    }
+                case .noPersonal(let others):
+                    Section {
+                        Text("This app opens only a personal KV. Your name stands over \(others.map(\.kvClass).joined(separator: ", ")), which need the WorkSpace app.")
+                        WorkspaceAppButton()
+                        Button("Download your KV") { download() }
+                    }
+                }
                 if let message { Text(message) }
                 if let s = state.standing {
                     Section("Standing") { StandingView(standing: s) }
@@ -55,16 +90,80 @@ struct EnterView: View {
         }
     }
 
-    private func enter() {
+    private func lookup() {
+        busy = true
+        message = nil
+        Task {
+            defer { busy = false }
+            do {
+                let r = try await KVClient.shared.recognize(handle: handle)
+                let personal = r.kvs.first { $0.kvClass == "MyKV" }
+                let others = r.kvs.filter { $0.kvClass != "MyKV" }
+                if let personal {
+                    if !personal.storageConnected {
+                        phase = .connectStorage
+                    } else if others.isEmpty {
+                        open(personal)
+                    } else {
+                        phase = .multiKV(personal: personal, others: others)
+                    }
+                } else if others.isEmpty {
+                    phase = .download
+                } else {
+                    phase = .noPersonal(others: others)
+                }
+            } catch { message = error.localizedDescription }
+        }
+    }
+
+    private func open(_ kv: RecognizedKV) {
+        state.kvId = kv.kvId
+        state.standing = kv.standing
+        phase = .idle
+        message = "Your KV stands."
+    }
+
+    private func download() {
         busy = true
         Task {
             defer { busy = false }
             do {
-                let r = try await KVClient.shared.enter(handle: handle, kvClass: kvClass)
+                let r = try await KVClient.shared.enter(handle: handle, kvClass: "MyKV")
                 state.kvId = r.kvId
                 state.standing = r.standing
-                message = r.reentry ? "Welcome back." : "Your KV stands."
+                phase = .idle
+                message = "Your KV stands."
             } catch { message = error.localizedDescription }
+        }
+    }
+}
+
+// MARK: - The WorkSpace app route
+//
+// Checks first whether the WorkSpace app is installed on this
+// device: installed, it opens; not installed, it routes to the
+// install - and only once the WorkSpace app's store record exists.
+
+struct WorkspaceAppButton: View {
+    @State private var note: String?
+
+    private var installed: Bool {
+        guard let u = URL(string: "stegworkspace://") else { return false }
+        return UIApplication.shared.canOpenURL(u)
+    }
+
+    var body: some View {
+        Button(installed ? "Open the WorkSpace app" : "Install the WorkSpace app") { act() }
+        if let note { Text(note) }
+    }
+
+    private func act() {
+        if installed, let u = URL(string: "stegworkspace://") {
+            UIApplication.shared.open(u)
+        } else if let store = KVClient.workspaceStoreURL {
+            UIApplication.shared.open(store)
+        } else {
+            note = "The WorkSpace app is not installed on this device, and is not available to install yet."
         }
     }
 }

@@ -36,6 +36,16 @@ final class KVClient {
         return try decoder.decode(T.self, from: data)
     }
 
+    /// The WorkSpace app's App Store URL. Set when its App Store
+    /// Connect record exists; nil until then (the entry flow checks
+    /// installation first and only routes here when this is set).
+    static let workspaceStoreURL: URL? = nil
+
+    func recognize(handle: String) async throws -> RecognizeResponse {
+        try await request("api/recognize", method: "POST",
+                          body: ["handle": handle])
+    }
+
     func enter(handle: String, kvClass: String) async throws -> EnterResponse {
         try await request("api/enter", method: "POST",
                           body: ["handle": handle, "kv_class": kvClass])

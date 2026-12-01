@@ -19,6 +19,21 @@ struct EnterResponse: Codable {
     let kvClass: String
     let reentry: Bool
     let standing: Standing
+    let storageConnected: Bool?
+}
+
+struct RecognizedKV: Codable, Identifiable {
+    var id: String { kvId }
+    let kvId: String
+    let kvClass: String
+    let storageConnected: Bool
+    let standing: Standing?
+}
+
+struct RecognizeResponse: Codable {
+    let handle: String
+    let recognized: Bool
+    let kvs: [RecognizedKV]
 }
 
 struct KVsResponse: Codable {
