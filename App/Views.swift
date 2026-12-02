@@ -797,7 +797,7 @@ struct MyVAView: View {
     }
 }
 
-// MARK: - The KV AI Assistant: an app on a card
+// MARK: - The KV Assistant: an app on a card
 //
 // The Assistant is a specific app, on this card, in every KV. The
 // member's choice lives here, in the app itself - not in the store:
@@ -1095,7 +1095,7 @@ struct AssistantSheetView: View {
         NavigationStack {
             AssistantChatView(
                 greeting: "Can I help you with \(location)?")
-                .navigationTitle("KV AI Assistant")
+                .navigationTitle("KV Assistant")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

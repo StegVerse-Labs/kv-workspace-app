@@ -18,7 +18,7 @@ enum DeckApp: String, CaseIterable, Identifiable {
         switch self {
         case .favs: return "Favs"
         case .mykv: return "My KV"
-        case .stegva: return "KV AI Assistant"
+        case .stegva: return "KV Assistant"
         case .projections: return "Projections"
         case .comms: return "Communications"
         case .workspace: return "StegWS"
