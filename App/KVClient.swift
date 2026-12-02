@@ -61,10 +61,30 @@ final class KVClient {
                           body: ["handle": handle])
     }
 
-    func enter(handle: String, kvClass: String) async throws -> EnterResponse {
-        try await request("api/enter", method: "POST",
-                          body: ["handle": handle, "kv_class": kvClass,
-                                 "device_id": KVClient.deviceId])
+    func enter(handle: String, kvClass: String,
+               locationId: String? = nil) async throws -> EnterResponse {
+        var body: [String: Any] = ["handle": handle,
+                                   "kv_class": kvClass,
+                                   "device_id": KVClient.deviceId]
+        if let locationId { body["location_id"] = locationId }
+        return try await request("api/enter", method: "POST",
+                                 body: body)
+    }
+
+    /// The location catalogue: providers with a built connection,
+    /// and which of their locations stand connected right now.
+    func locations() async throws -> LocationsResponse {
+        try await request("api/locations")
+    }
+
+    /// Register a custom location - a developer option. The
+    /// service qualifies the root at the act: absolute, standing
+    /// or creatable, writable; a failure returns its predicate.
+    func customLocation(label: String,
+                        root: String) async throws -> CustomLocationResponse {
+        try await request("api/locations/custom", method: "POST",
+                          body: ["label": label, "root": root,
+                                 "developer": true])
     }
 
     /// The install signal: this device instance opening a KV is

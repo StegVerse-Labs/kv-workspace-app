@@ -17,6 +17,7 @@ struct WSEnterView: View {
     @State private var searched = false
     @State private var message: String?
     @State private var busy = false
+    @State private var installLocation = "ecosystem"
 
     var body: some View {
         NavigationStack {
@@ -32,6 +33,7 @@ struct WSEnterView: View {
                     .disabled(busy || handle.trimmingCharacters(in: .whitespaces).isEmpty)
                 if searched {
                     if state.available.isEmpty {
+                        InstallLocationPicker(selection: $installLocation)
                         Section {
                             Text("No KV stands under that name yet.")
                             Button("Download your first KV") { download() }
@@ -121,7 +123,7 @@ struct WSEnterView: View {
         Task {
             defer { busy = false }
             do {
-                let r = try await KVClient.shared.enter(handle: handle, kvClass: "MyKV")
+                let r = try await KVClient.shared.enter(handle: handle, kvClass: "MyKV", locationId: installLocation)
                 state.kvId = r.kvId
                 state.standing = r.standing
                 state.handle = handle

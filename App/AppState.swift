@@ -169,6 +169,10 @@ struct StandingView: View {
                 Text("Anchor: \(String(a.prefix(16)))...")
                     .font(.footnote.monospaced()).foregroundStyle(.secondary)
             }
+            if let loc = standing.locationLabel {
+                Text("Location: \(loc)")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
         }
     }
 }

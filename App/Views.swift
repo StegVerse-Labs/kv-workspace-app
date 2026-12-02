@@ -46,6 +46,7 @@ struct EnterView: View {
     @State private var phase: EntryPhase = .idle
     @State private var message: String?
     @State private var busy = false
+    @State private var installLocation = "ecosystem"
 
     var body: some View {
         NavigationStack {
@@ -67,6 +68,7 @@ struct EnterView: View {
                         Text("Please connect your KV storage location.")
                     }
                 case .download:
+                    InstallLocationPicker(selection: $installLocation)
                     Section {
                         Button("Download your KV") { download() }
                     }
@@ -82,6 +84,7 @@ struct EnterView: View {
                         WorkspaceAppButton()
                         Button("Download your KV") { download() }
                     }
+                    InstallLocationPicker(selection: $installLocation)
                 }
                 if let message { Text(message) }
                 if let s = state.standing {
@@ -158,7 +161,7 @@ struct EnterView: View {
         Task {
             defer { busy = false }
             do {
-                let r = try await KVClient.shared.enter(handle: handle, kvClass: "MyKV")
+                let r = try await KVClient.shared.enter(handle: handle, kvClass: "MyKV", locationId: installLocation)
                 state.kvId = r.kvId
                 state.standing = r.standing
                 state.handle = handle
@@ -171,6 +174,99 @@ struct EnterView: View {
                 phase = .idle
                 message = "Your KV stands."
             } catch { message = error.localizedDescription }
+        }
+    }
+}
+
+// MARK: - Install location
+//
+// Where a KV lives is chosen at install: a dropdown of the
+// providers StegVerse has built a connection for. A connected
+// location can be picked; an unconnected provider names its own
+// sign-in as the way in - its credentials are its own, and the
+// install waits for the connection like every location. Custom
+// locations are a developer option, qualified by the service at
+// the act. The KV installs at the root of the chosen location.
+
+struct InstallLocationPicker: View {
+    @Binding var selection: String
+    @State private var locations: [LocationItem] = []
+    @State private var providers: [ProviderItem] = []
+    @State private var showCustom = false
+    @State private var customLabel = ""
+    @State private var customRoot = ""
+    @State private var note: String?
+
+    var body: some View {
+        Section {
+            Picker("Storage location", selection: $selection) {
+                ForEach(locations.filter(\.connected),
+                        id: \.locationId) { loc in
+                    Text("\(loc.label) (\(providerName(loc.providerId)))")
+                        .tag(loc.locationId)
+                }
+            }
+            ForEach(providers.filter { !$0.connected },
+                    id: \.providerId) { p in
+                Text("\(p.label) is not connected. Sign in to \(p.label) to use it as a location.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Button(showCustom ? "Hide developer options"
+                              : "Developer: custom location") {
+                showCustom.toggle()
+            }
+            if showCustom {
+                TextField("Location name", text: $customLabel)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                TextField("Full path on the host", text: $customRoot)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Register custom location") { registerCustom() }
+                    .disabled(customLabel.isEmpty || customRoot.isEmpty)
+            }
+            if let note {
+                Text(note).font(.footnote)
+            }
+        } header: {
+            Text("Where your KV lives")
+        } footer: {
+            Text("Your KV is installed at the root of the location you choose, and guarded by that location's own credentials.")
+        }
+        .task { await load() }
+    }
+
+    private func providerName(_ id: String) -> String {
+        providers.first { $0.providerId == id }?.label ?? id
+    }
+
+    private func load() async {
+        if let r = try? await KVClient.shared.locations() {
+            locations = r.locations
+            providers = r.providers
+            if !locations.contains(where: {
+                $0.locationId == selection && $0.connected }) {
+                selection = locations.first(where: \.connected)?
+                    .locationId ?? "ecosystem"
+            }
+        }
+    }
+
+    private func registerCustom() {
+        Task {
+            do {
+                let r = try await KVClient.shared.customLocation(
+                    label: customLabel, root: customRoot)
+                if r.registered, let loc = r.location {
+                    note = "Registered. Your KV can install there."
+                    selection = loc.locationId
+                    await load()
+                    selection = loc.locationId
+                } else {
+                    note = r.message ?? "That location does not qualify."
+                }
+            } catch { note = error.localizedDescription }
         }
     }
 }

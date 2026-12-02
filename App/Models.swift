@@ -12,6 +12,8 @@ struct Standing: Codable, Identifiable {
     let chainEntries: Int?
     let terminalAnchor: String?
     let continuity: Continuity?
+    let locationId: String?
+    let locationLabel: String?
     let asOf: String?
 }
 
@@ -101,6 +103,42 @@ struct RecognizedKV: Codable, Identifiable {
     let standing: Standing?
     let viewerRole: String?
     let viewerRoleLabel: String?
+    let locationId: String?
+    let locationLabel: String?
+}
+
+/// A storage location a KV can be installed at: the root of a
+/// provider's drive, guarded by that location's own credentials.
+/// The catalogue lists only providers with a built connection;
+/// a provider stands connected when one of its locations is
+/// reachable, and an unconnected provider is connected by that
+/// provider's own sign-in, never by StegVerse.
+struct LocationItem: Codable, Identifiable {
+    var id: String { locationId }
+    let locationId: String
+    let label: String
+    let providerId: String
+    let connected: Bool
+}
+
+struct ProviderItem: Codable, Identifiable {
+    var id: String { providerId }
+    let providerId: String
+    let label: String
+    let connected: Bool
+    let locations: [LocationItem]
+}
+
+struct LocationsResponse: Codable {
+    let locations: [LocationItem]
+    let providers: [ProviderItem]
+}
+
+struct CustomLocationResponse: Codable {
+    let registered: Bool
+    let failureCode: String?
+    let message: String?
+    let location: LocationItem?
 }
 
 /// One KV the holder is affiliated with, and the role they hold
