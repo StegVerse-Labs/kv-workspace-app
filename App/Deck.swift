@@ -289,6 +289,14 @@ struct CardFace: View {
             if app == .favs {
                 favsList
             } else {
+                if app == .stegva, state.assistantNewCount > 0 {
+                    Text("\(state.assistantNewCount) new report\(state.assistantNewCount == 1 ? "" : "s")")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color.accentColor.opacity(0.2))
+                        .clipShape(Capsule())
+                }
                 Button("Open") { state.openApp = app }
                     .buttonStyle(.borderedProminent)
             }

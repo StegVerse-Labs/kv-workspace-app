@@ -87,6 +87,15 @@ final class KVClient {
                                  "developer": true])
     }
 
+    /// The Assistant's rundown for this KV: its own receipted
+    /// acts read back - finished work, reports, and blockers -
+    /// with how many stand newer than the seq last looked at.
+    func rundown(kvId: String,
+                 sinceSeq: Int = 0) async throws -> RundownResponse {
+        try await request(
+            "api/assistant/rundown?kv_id=\(kvId)&since_seq=\(sinceSeq)")
+    }
+
     /// The install signal: this device instance opening a KV is
     /// receipted in the KV, read against the node's standing - a
     /// backup's open expectation, a continuation, or an unmatched

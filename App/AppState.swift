@@ -7,8 +7,28 @@ import SwiftUI
 /// The record itself lives at the KV's storage location; the app
 /// holds only this.
 final class AppState: ObservableObject {
-    @Published var kvId: String?
+    @Published var kvId: String? {
+        didSet { refreshAssistantReports() }
+    }
     @Published var standing: Standing?
+
+    /// How many of the Assistant's reports stand newer than the
+    /// last time the member opened the Assistant - the badge on
+    /// its deck card. Derived from the KV's own chain by the
+    /// service; "seen" is only this device's reading mark.
+    @Published var assistantNewCount: Int = 0
+
+    func refreshAssistantReports() {
+        guard let kvId else { assistantNewCount = 0; return }
+        let seen = UserDefaults.standard.integer(
+            forKey: "assistant_seen_\(kvId)")
+        Task {
+            if let r = try? await KVClient.shared.rundown(
+                kvId: kvId, sinceSeq: seen) {
+                self.assistantNewCount = r.newCount
+            }
+        }
+    }
     @Published var handle: String = ""
     @Published var openApp: DeckApp?
     @Published var available: [RecognizedKV] = []

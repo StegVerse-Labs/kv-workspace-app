@@ -141,6 +141,27 @@ struct CustomLocationResponse: Codable {
     let location: LocationItem?
 }
 
+/// One of the Assistant's reports, read back from the KV's own
+/// chain: the assistant side of a receipted act, in the plain
+/// words it was receipted with. Category is work done, a report
+/// (a question answered from the record), or a blocker.
+struct RundownItem: Codable, Identifiable {
+    var id: String { actId }
+    let actId: String
+    let seq: Int?
+    let ts: String?
+    let actKind: String
+    let category: String
+    let headline: String
+}
+
+struct RundownResponse: Codable {
+    let kvId: String
+    let items: [RundownItem]
+    let headSeq: Int
+    let newCount: Int
+}
+
 /// One KV the holder is affiliated with, and the role they hold
 /// there. The role belongs to the relationship, never to the
 /// person: the same holder is Owner in one KV, Co-Owner in the

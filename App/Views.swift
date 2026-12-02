@@ -811,6 +811,8 @@ struct AssistantView: View {
     @EnvironmentObject var state: AppState
     @State private var option = "Free"
     @State private var choiceOutput: String?
+    @State private var rundown: [RundownItem] = []
+    @State private var rundownNew = 0
 
     private let options = ["Off", "Free", "K0", "K1", "K2", "K3", "K4"]
     // A tier's face is its rate and one word. The numbers behind
@@ -841,6 +843,10 @@ struct AssistantView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if !rundown.isEmpty {
+                rundownBlock
+                Divider()
+            }
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("Your choice")
@@ -872,6 +878,87 @@ struct AssistantView: View {
         .task(id: state.kvId) {
             option = UserDefaults.standard.string(forKey: optionKey)
                 ?? "Free"
+            await loadRundown()
+        }
+    }
+
+    // The rundown leads: the Assistant's own receipted acts,
+    // read back from this KV's chain - finished work, reports,
+    // and blockers, in the plain words they were receipted
+    // with. Opening the Assistant is what reads it; looking
+    // marks it seen on this device, and the record itself is
+    // untouched by the looking.
+    private var rundownBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Latest reports").font(.headline)
+                Spacer()
+                if rundownNew > 0 {
+                    Text("\(rundownNew) new")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.accentColor.opacity(0.2))
+                        .clipShape(Capsule())
+                }
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(rundown.prefix(12)) { item in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.headline)
+                                .font(.subheadline)
+                                .lineLimit(3)
+                            HStack(spacing: 6) {
+                                Text(categoryLabel(item.category))
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(
+                                        item.category == "blocked"
+                                            ? .orange : .secondary)
+                                if let ts = item.ts {
+                                    Text(shortTs(ts))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                    if rundown.count > 12 {
+                        Text("And \(rundown.count - 12) earlier reports, standing in your record.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxHeight: 190)
+        }
+        .padding()
+    }
+
+    private func categoryLabel(_ category: String) -> String {
+        switch category {
+        case "blocked": return "Blocked"
+        case "report": return "Report"
+        default: return "Done"
+        }
+    }
+
+    private func shortTs(_ iso: String) -> String {
+        String(iso.prefix(16)).replacingOccurrences(of: "T",
+                                                    with: " ")
+    }
+
+    private func loadRundown() async {
+        guard let kvId = state.kvId else { return }
+        let seenKey = "assistant_seen_\(kvId)"
+        let seen = UserDefaults.standard.integer(forKey: seenKey)
+        if let r = try? await KVClient.shared.rundown(
+            kvId: kvId, sinceSeq: seen) {
+            rundown = r.items
+            rundownNew = r.newCount
+            UserDefaults.standard.set(r.headSeq, forKey: seenKey)
+            state.assistantNewCount = 0
         }
     }
 
