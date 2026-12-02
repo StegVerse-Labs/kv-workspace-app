@@ -130,6 +130,7 @@ struct EnterView: View {
         state.kvId = kv.kvId
         state.standing = kv.standing
         state.handle = handle
+        state.noteRecognized([kv])
         UserDefaults.standard.set(handle, forKey: "last_handle")
         phase = .idle
         message = "Your KV stands."
@@ -161,6 +162,7 @@ struct EnterView: View {
                 state.kvId = r.kvId
                 state.standing = r.standing
                 state.handle = handle
+                state.noteHolder(r.kvId)
                 UserDefaults.standard.set(handle, forKey: "last_handle")
                 if let a = r.standing.terminalAnchor {
                     UserDefaults.standard.set(
@@ -1024,6 +1026,7 @@ struct ProjectionsView: View {
     @State private var drafts: [String: String] = [:]
     @State private var socialOutput: String?
     @State private var showOrgCompany = false
+    @State private var knocks: [KnockItem] = []
 
     var body: some View {
         Group {
@@ -1063,6 +1066,28 @@ struct ProjectionsView: View {
                             Text("Public posts")
                         } footer: {
                             Text("A public post is for viewing. What viewers leave on it - a comment, a photo - stands in their own KV and appears here by reference.")
+                        }
+                        if !knocks.isEmpty {
+                            Section {
+                                ForEach(knocks) { k in
+                                    HStack {
+                                        VStack(alignment: .leading,
+                                               spacing: 2) {
+                                            Text(k.actorKv)
+                                                .font(.subheadline)
+                                            Text(knockCaption(k))
+                                                .font(.footnote)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Button("Admit") { admit(k) }
+                                    }
+                                }
+                            } header: {
+                                Text("Knocks at your door")
+                            } footer: {
+                                Text("An organization with no affiliation to you tried to take part on your post. It is held off the page, recorded in its own KV. Admitting it is receipted in your record.")
+                            }
                         }
                         Section {
                             Picker("Posts expire after",
@@ -1122,6 +1147,9 @@ struct ProjectionsView: View {
         if let r = try? await KVClient.shared.postsAll(
             viewerKvId: kvId, includeOrgCompany: showOrgCompany) {
             posts = r.posts
+        }
+        if let r = try? await KVClient.shared.knocks(kvId: kvId) {
+            knocks = r.knocks
         }
         if let r = try? await KVClient.shared.files(kvId: kvId) {
             ownFiles = r.files
@@ -1221,6 +1249,29 @@ struct ProjectionsView: View {
                 set: { drafts[id] = $0 })
     }
 
+    private func knockCaption(_ k: KnockItem) -> String {
+        var s = "Tried to \(k.attemptedKind ?? "interact") on your post"
+        if let note = k.note, !note.isEmpty {
+            s += ": \(note)"
+        }
+        if let ts = k.ts {
+            s += "  |  \(shortTime(ts))"
+        }
+        return s
+    }
+
+    private func admit(_ k: KnockItem) {
+        guard let kvId = state.kvId else { return }
+        Task {
+            do {
+                _ = try await KVClient.shared.admit(
+                    kvId: kvId, orgKvId: k.actorKv)
+                socialOutput = "Admitted \(k.actorKv). The admission is recorded in your KV; it can take part on your projections now."
+                await load()
+            } catch { socialOutput = error.localizedDescription }
+        }
+    }
+
     private func act(_ post: PostItem, _ kind: String) {
         guard let kvId = state.kvId,
               let owner = post.ownerKv,
@@ -1231,8 +1282,10 @@ struct ProjectionsView: View {
                     kvId: kvId, ownerKvId: owner,
                     ruleHash: post.ruleHash, postActId: postAct,
                     kind: kind)
-                if r.refused != nil {
-                    socialOutput = "That interaction is not available: org and company KVs cannot interact with personal KV pages."
+                if r.knocked == true {
+                    socialOutput = "Knocked. This KV has no affiliation with the post's owner, so the attempt stands recorded in its own KV and held for the owner's admission. Nothing was posted."
+                } else if r.refused != nil {
+                    socialOutput = "That interaction is not available."
                 }
                 await load()
             } catch { socialOutput = error.localizedDescription }
@@ -1252,8 +1305,10 @@ struct ProjectionsView: View {
                     kvId: kvId, ownerKvId: owner,
                     ruleHash: post.ruleHash, postActId: postAct,
                     kind: "comment", note: note)
-                if r.refused != nil {
-                    socialOutput = "That interaction is not available: org and company KVs cannot interact with personal KV pages."
+                if r.knocked == true {
+                    socialOutput = "Knocked. This KV has no affiliation with the post's owner, so the attempt stands recorded in its own KV and held for the owner's admission. Nothing was posted."
+                } else if r.refused != nil {
+                    socialOutput = "That interaction is not available."
                 }
                 drafts[post.ruleHash] = ""
                 await load()

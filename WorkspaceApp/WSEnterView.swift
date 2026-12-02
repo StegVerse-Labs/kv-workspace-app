@@ -84,7 +84,7 @@ struct WSEnterView: View {
             defer { busy = false }
             do {
                 let r = try await KVClient.shared.recognize(handle: handle)
-                state.available = r.kvs
+                state.noteRecognized(r.kvs)
                 searched = true
                 let openable = r.kvs.filter { $0.storageConnected }
                 if openable.count == 1, r.kvs.count == 1 {

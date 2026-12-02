@@ -99,6 +99,27 @@ struct RecognizedKV: Codable, Identifiable {
     let kvClass: String
     let storageConnected: Bool
     let standing: Standing?
+    let viewerRole: String?
+    let viewerRoleLabel: String?
+}
+
+/// One KV the holder is affiliated with, and the role they hold
+/// there. The role belongs to the relationship, never to the
+/// person: the same holder is Owner in one KV, Co-Owner in the
+/// family KV, Member in another's org.
+struct Affiliation: Codable, Identifiable {
+    var id: String { kvId }
+    let kvId: String
+    let role: String
+    let roleLabel: String
+    let kvClass: String?
+    let storageConnected: Bool?
+    let standing: Standing?
+}
+
+struct AffiliationsResponse: Codable {
+    let kvId: String
+    let affiliations: [Affiliation]
 }
 
 struct RecognizeResponse: Codable {
@@ -257,6 +278,32 @@ struct NotificationsResponse: Codable {
 struct InteractResponse: Codable {
     let recorded: String?
     let refused: String?
+    let knocked: Bool?
+    let standing: Standing
+}
+
+/// An org or company knock standing at this KV's door: an
+/// interaction attempt with no affiliation behind it, held off
+/// the page until the owner admits the organization.
+struct KnockItem: Codable, Identifiable {
+    var id: String { actId }
+    let actorKv: String
+    let actId: String
+    let attemptedKind: String?
+    let postActId: String?
+    let projectionRuleHash: String?
+    let note: String?
+    let ts: String?
+}
+
+struct KnocksResponse: Codable {
+    let kvId: String
+    let knocks: [KnockItem]
+}
+
+struct AdmitResponse: Codable {
+    let admitted: String
+    let recorded: String
     let standing: Standing
 }
 

@@ -186,6 +186,26 @@ final class KVClient {
         try await request("api/notifications?kv_id=\(kvId)")
     }
 
+    /// Every KV this KV is affiliated with, and its role there,
+    /// derived from the record at query time.
+    func affiliations(kvId: String) async throws -> AffiliationsResponse {
+        try await request("api/affiliations?kv_id=\(kvId)")
+    }
+
+    /// Knocks standing at this KV's door: org and company
+    /// interaction attempts with no affiliation, awaiting the
+    /// owner's admission.
+    func knocks(kvId: String) async throws -> KnocksResponse {
+        try await request("api/knocks?kv_id=\(kvId)")
+    }
+
+    /// Admit an organization to this KV's projections. The
+    /// admission is receipted in this KV's own record.
+    func admit(kvId: String, orgKvId: String) async throws -> AdmitResponse {
+        try await request("api/posts/admit", method: "POST",
+                          body: ["kv_id": kvId, "org_kv_id": orgKvId])
+    }
+
     /// Publish one of the KV's files as a public post. Every public
     /// post is posted with an expiry; a copy price of zero makes
     /// copies free under the same agreement.

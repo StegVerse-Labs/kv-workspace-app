@@ -12,6 +12,68 @@ final class AppState: ObservableObject {
     @Published var handle: String = ""
     @Published var openApp: DeckApp?
     @Published var available: [RecognizedKV] = []
+
+    /// The holder's own personal KV in this session, and the role
+    /// in force for every KV they can open. The role belongs to
+    /// the relationship: Owner in their own KV, Co-Owner in the
+    /// family KV, Member in an org they belong to. The header
+    /// shows the open KV's role, on the right.
+    @Published var holderKvId: String?
+    @Published var roles: [String: String] = [:]
+
+    var currentRoleLabel: String? {
+        guard let kvId else { return nil }
+        return roles[kvId]
+    }
+
+    /// Take the recognized list from an entry lookup: seed the
+    /// roles from it, fix the holder as the personal KV in it,
+    /// then merge in every KV the holder is affiliated with, so
+    /// the switcher offers any KV they hold a role in.
+    func noteRecognized(_ kvs: [RecognizedKV]) {
+        available = kvs
+        holderKvId = kvs.first { $0.kvClass == "MyKV" }?.kvId
+        roles = [:]
+        for kv in kvs {
+            if let label = kv.viewerRoleLabel {
+                roles[kv.kvId] = label
+            }
+        }
+        if let holder = holderKvId {
+            roles[holder] = "Owner"
+            mergeAffiliations(holder: holder)
+        }
+    }
+
+    /// A direct open of the holder's own KV, with no recognized
+    /// list in hand (the single-KV app's download route).
+    func noteHolder(_ kvId: String) {
+        holderKvId = kvId
+        roles[kvId] = "Owner"
+        mergeAffiliations(holder: kvId)
+    }
+
+    private func mergeAffiliations(holder: String) {
+        Task {
+            guard let r = try? await KVClient.shared
+                .affiliations(kvId: holder) else { return }
+            for a in r.affiliations {
+                self.roles[a.kvId] = a.roleLabel
+                if !self.available.contains(
+                    where: { $0.kvId == a.kvId }),
+                   let standing = a.standing {
+                    self.available.append(RecognizedKV(
+                        kvId: a.kvId,
+                        kvClass: a.kvClass ?? "",
+                        storageConnected:
+                            a.storageConnected ?? false,
+                        standing: standing,
+                        viewerRole: a.role,
+                        viewerRoleLabel: a.roleLabel))
+                }
+            }
+        }
+    }
     @Published var favs: [DeckApp] {
         didSet {
             UserDefaults.standard.set(favs.map(\.rawValue),
@@ -88,6 +150,8 @@ final class AppState: ObservableObject {
         standing = nil
         openApp = nil
         available = []
+        holderKvId = nil
+        roles = [:]
     }
 }
 

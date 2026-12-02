@@ -146,42 +146,62 @@ struct HomeView: View {
         }
     }
 
+    private func menuLabel(_ kv: RecognizedKV) -> String {
+        var s = "\(kv.kvId) (\(kv.kvClass))"
+        if let role = state.roles[kv.kvId] {
+            s += " · \(role)"
+        }
+        return s
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Welcome @\(state.handle)")
                 .font(.title2.weight(.semibold))
-            Menu {
-                if state.multiKV {
-                    ForEach(state.available, id: \.kvId) { kv in
-                        Button {
-                            state.switchKV(kv)
-                        } label: {
-                            Label("\(kv.kvId) (\(kv.kvClass))",
-                                  systemImage: kv.kvId == state.kvId
-                                      ? "checkmark" : "archivebox")
+            HStack(alignment: .firstTextBaseline) {
+                Menu {
+                    if state.multiKV {
+                        ForEach(state.available, id: \.kvId) { kv in
+                            Button {
+                                state.switchKV(kv)
+                            } label: {
+                                Label(menuLabel(kv),
+                                      systemImage: kv.kvId == state.kvId
+                                          ? "checkmark" : "archivebox")
+                            }
+                            .disabled(!kv.storageConnected
+                                      || kv.kvId == state.kvId)
                         }
-                        .disabled(!kv.storageConnected
-                                  || kv.kvId == state.kvId)
+                    } else {
+                        Button { } label: {
+                            Label(state.kvId ?? "",
+                                  systemImage: "checkmark")
+                        }
                     }
-                } else {
-                    Button { } label: {
-                        Label(state.kvId ?? "", systemImage: "checkmark")
+                    Button(role: .destructive) {
+                        state.signOut()
+                    } label: {
+                        Label("Enter a different name",
+                              systemImage: "person.crop.circle.badge.plus")
                     }
-                }
-                Button(role: .destructive) {
-                    state.signOut()
                 } label: {
-                    Label("Enter a different name",
-                          systemImage: "person.crop.circle.badge.plus")
+                    HStack(spacing: 4) {
+                        Text(state.kvId ?? "")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(state.kvId ?? "")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                Spacer()
+                // The role in force for the open KV, on the right:
+                // the role belongs to the relationship, and the
+                // header never leaves which one you are acting
+                // under to inference.
+                if let role = state.currentRoleLabel {
+                    Text(role)
+                        .font(.subheadline.weight(.medium))
                 }
             }
         }
