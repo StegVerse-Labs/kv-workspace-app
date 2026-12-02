@@ -69,7 +69,9 @@ final class AppState: ObservableObject {
                             a.storageConnected ?? false,
                         standing: standing,
                         viewerRole: a.role,
-                        viewerRoleLabel: a.roleLabel))
+                        viewerRoleLabel: a.roleLabel,
+                        locationId: standing.locationId,
+                        locationLabel: standing.locationLabel))
                 }
             }
         }
