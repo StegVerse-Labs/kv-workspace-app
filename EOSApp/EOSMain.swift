@@ -9,21 +9,20 @@ import SwiftUI
 // open matter; nothing here is fluent guesswork.
 //
 // The face reads the EOS app service (the same surface the web
-// mirror serves). Until the service has a public host, the base
-// URL below is the staging default and an unreachable service
-// shows as unreachable, never as invented content.
+// mirror serves) at its public host. Until that host stands in
+// DNS, the service shows as unreachable, never as invented
+// content.
 
 enum EOSService {
     // A saved override ("eos_service_base") wins over the
-    // staging default, so the face can be pointed at the
-    // service's public host when it lands, without a rebuild.
+    // public default, for staging against a local service.
     static let base: URL = {
         if let saved = UserDefaults.standard.string(
             forKey: "eos_service_base"),
            let url = URL(string: saved) {
             return url
         }
-        return URL(string: "http://127.0.0.1:8828")!
+        return URL(string: "https://eos.stegverse.org")!
     }()
 }
 
