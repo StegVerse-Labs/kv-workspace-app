@@ -14,7 +14,17 @@ import SwiftUI
 // shows as unreachable, never as invented content.
 
 enum EOSService {
-    static let base = URL(string: "http://127.0.0.1:8828")!
+    // A saved override ("eos_service_base") wins over the
+    // staging default, so the face can be pointed at the
+    // service's public host when it lands, without a rebuild.
+    static let base: URL = {
+        if let saved = UserDefaults.standard.string(
+            forKey: "eos_service_base"),
+           let url = URL(string: saved) {
+            return url
+        }
+        return URL(string: "http://127.0.0.1:8828")!
+    }()
 }
 
 struct EOSMatter: Decodable {
