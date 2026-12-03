@@ -1,0 +1,260 @@
+# Build, sign, and upload the EOS app to TestFlight.
+#
+# iOS builds require macOS and Xcode, so the build runs here, on a
+# GitHub macOS runner, against the principal's own Apple Developer
+# account. Signing is automatic, driven by an App Store Connect API
+# key.
+#
+# TC/TVC: there are NO secrets in this repo and none in GitHub's
+# secret store. The API key exists only in the SKAP Vault
+# (SKAP://ecosystem/apple-asc-api-key, bound @kv-workspace-ci).
+# Each run, GitHub mints a short-lived OIDC identity token for the
+# run itself -- naming this repo, this branch, and this workflow --
+# and the workflow presents that token to the vault as a warrant.
+# The vault verifies the signature against GitHub's published keys,
+# checks the warrant names exactly what the key is bound to,
+# records the warrant's id so it cannot be replayed, and releases
+# the key for that run only, receipted on the SKAP chain. The
+# values below are identifiers, not secrets, and ride in plain text.
+name: TestFlight EOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "App/**"
+      - "EOSApp/**"
+      - "project.yml"
+      - ".github/workflows/testflight-eos.yml"
+
+env:
+  DEVELOPER_DIR: "/Applications/Xcode_26.3.app/Contents/Developer"
+  ASC_KEY_ID: "4NQQ9YJRVV"
+  ASC_ISSUER_ID: "9303fa38-1d84-4329-a24e-00834a08434f"
+  TEAM_ID: "URS8TXPKX5"
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate the App Store build toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 - <<'PY'
+          import subprocess
+          xcode = subprocess.check_output(["xcodebuild", "-version"], text=True).splitlines()[0].split()[1]
+          sdk = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-version"], text=True).strip()
+          if int(xcode.split(".")[0]) < 26 or int(sdk.split(".")[0]) < 26:
+              raise SystemExit("APP_STORE_TOOLCHAIN_MINIMUM_NOT_MET")
+          print("APP_STORE_TOOLCHAIN_READY: Xcode " + xcode + " / iOS SDK " + sdk)
+          PY
+
+      - name: Generate the app icon
+        run: |
+          python3 -m venv "$RUNNER_TEMP/kv-icon-venv"
+          "$RUNNER_TEMP/kv-icon-venv/bin/python" -m pip install --quiet pillow
+          "$RUNNER_TEMP/kv-icon-venv/bin/python" - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          size = 1024
+          img = Image.new("RGB", (size, size), (13, 17, 23))
+          d = ImageDraw.Draw(img)
+          inset = size * 0.07
+          d.ellipse([inset, inset, size - inset, size - inset],
+                    outline=(227, 179, 65), width=max(2, int(size * 0.028)))
+          font = ImageFont.truetype(
+              "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+              if __import__("os").path.exists(
+                  "/System/Library/Fonts/Supplemental/Arial Bold.ttf")
+              else "/System/Library/Fonts/Helvetica.ttc",
+              int(size * 0.26))
+          text = "EOS"
+          box = d.textbbox((0, 0), text, font=font)
+          tw, th = box[2] - box[0], box[3] - box[1]
+          d.text(((size - tw) / 2 - box[0], (size - th) / 2 - box[1]),
+                 text, font=font, fill=(230, 237, 243))
+          img.save("EOSApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
+          print("icon generated")
+          PY
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Compile the iOS app without signing credentials
+        run: |
+          xcodebuild build \
+            -project KVWorkspace.xcodeproj \
+            -scheme EOS \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+
+      - name: Prepare and validate archive export and upload configuration
+        run: |
+          mkdir -p build
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint build/ExportOptions.plist
+          xcrun --find altool
+          xcrun altool --help > "$RUNNER_TEMP/kv-altool-help.txt" 2>&1
+          xcodebuild -showBuildSettings -json \
+            -project KVWorkspace.xcodeproj -scheme EOS -sdk iphoneos \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" > build/unsigned-settings.json
+          python3 - <<'PY'
+          import json, os, plistlib, uuid
+          from pathlib import Path
+          options = plistlib.loads(Path("build/ExportOptions.plist").read_bytes())
+          expected = {"method": "app-store-connect", "teamID": os.environ["TEAM_ID"],
+                      "signingStyle": "automatic", "manageAppVersionAndBuildNumber": False,
+                      "uploadSymbols": True}
+          if options != expected:
+              raise SystemExit("EXPORT_OPTIONS_CONFIGURATION_MISMATCH")
+          uuid.UUID(os.environ["ASC_ISSUER_ID"])
+          if not os.environ["ASC_KEY_ID"].isalnum() or len(os.environ["ASC_KEY_ID"]) != 10:
+              raise SystemExit("ASC_KEY_IDENTIFIER_INVALID")
+          targets = json.loads(Path("build/unsigned-settings.json").read_text())
+          settings = [t["buildSettings"] for t in targets if t.get("target") == "EOS"]
+          if len(settings) != 1:
+              raise SystemExit("ARCHIVE_TARGET_NOT_UNIQUE")
+          s = settings[0]
+          if (s["PRODUCT_BUNDLE_IDENTIFIER"] != "org.stegverse.eos"
+                  or s["DEVELOPMENT_TEAM"] != os.environ["TEAM_ID"]
+                  or s["CURRENT_PROJECT_VERSION"] != os.environ["GITHUB_RUN_NUMBER"]
+                  or s["PRODUCT_NAME"] != "EOS"):
+              raise SystemExit("ARCHIVE_IDENTITY_CONFIGURATION_MISMATCH")
+          help_text = Path(os.environ["RUNNER_TEMP"], "kv-altool-help.txt").read_text()
+          required = ["--upload-app", "--platform", "--file", "--api-key", "--api-issuer"]
+          missing = [flag for flag in required if flag not in help_text]
+          if missing:
+              print(help_text)
+              raise SystemExit("UPLOAD_TOOL_FLAGS_UNAVAILABLE: " + ",".join(missing))
+          print("ARCHIVE_EXPORT_UPLOAD_CONFIGURATION_READY")
+          PY
+
+      - name: Prepare and verify an unsigned iOS device archive
+        run: |
+          xcodebuild archive \
+            -project KVWorkspace.xcodeproj \
+            -scheme EOS \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/EOS-unsigned.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+          python3 - <<'PY'
+          import json, os, plistlib, subprocess
+          from pathlib import Path
+          apps = list(Path("build/EOS-unsigned.xcarchive/Products/Applications").glob("*.app"))
+          if len(apps) != 1:
+              raise SystemExit("UNSIGNED_ARCHIVE_APP_NOT_UNIQUE")
+          app = apps[0]
+          info = plistlib.loads((app / "Info.plist").read_bytes())
+          print(json.dumps({k: info.get(k) for k in ["CFBundleIdentifier", "CFBundleVersion", "CFBundleShortVersionString", "CFBundleSupportedPlatforms", "ITSAppUsesNonExemptEncryption"]}))
+          if (info.get("CFBundleIdentifier") != "org.stegverse.eos"
+                  or str(info.get("CFBundleVersion")) != os.environ["GITHUB_RUN_NUMBER"]
+                  or "iPhoneOS" not in info.get("CFBundleSupportedPlatforms", [])
+                  or info.get("ITSAppUsesNonExemptEncryption") is not False):
+              raise SystemExit("UNSIGNED_ARCHIVE_PRODUCT_IDENTITY_MISMATCH")
+          subprocess.run(["lipo", str(app / info["CFBundleExecutable"]), "-verify_arch", "arm64"], check=True)
+          print(json.dumps({"state": "UNSIGNED_DEVICE_ARCHIVE_READY",
+                            "bundle_id": info["CFBundleIdentifier"],
+                            "build_number": info["CFBundleVersion"],
+                            "platform": "iPhoneOS", "architecture": "arm64",
+                            "signed": False, "uploaded": False}))
+          PY
+
+      - name: Release the signing key from the SKAP Vault (warrant)
+        run: |
+          mkdir -p ~/private_keys
+          OIDC=$(curl -s \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=skap-vault-ci" \
+            | python3 -c "import json,sys; print(json.load(sys.stdin)['value'])")
+          curl -s -X POST https://skap.stegverse.org/ci-release \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $OIDC" \
+            -d '{"credential_ref":"SKAP://ecosystem/apple-asc-api-key"}' \
+            > /tmp/release.json
+          python3 - <<'PY'
+          import json, os, re
+          d = json.load(open("/tmp/release.json"))
+          if d.get("disposition") != "ALLOW":
+              code = d.get("failure_code", d.get("reason", d.get("error", "")))
+              if not isinstance(code, str) or not re.fullmatch(r"[A-Z][A-Z0-9_:-]{0,79}", code):
+                  code = "VAULT_RELEASE_NON_ALLOW"
+              print(json.dumps({
+                  "failure_code": code,
+                  "failed_predicate": "SKAP ci-release did not return ALLOW for this repository/main/workflow/run warrant",
+                  "required_evidence_or_repair": "Existing custody owner returns the authorized deposit receipt or exact refusal repair; no key value enters logs or GitHub secrets",
+                  "retry_entrypoint": "skap.stegverse.org/ci-release via a new authorized Actions run",
+                  "owning_existing_goal": "KV-WORKSPACE-APP-TESTFLIGHT-001 (native UNBOUND)",
+                  "next_attempt": "Repair the exact warrant predicate through the existing vault, then rerun"
+              }))
+              raise SystemExit(1)
+          key_id = os.environ["ASC_KEY_ID"]
+          path = os.path.expanduser(f"~/private_keys/AuthKey_{key_id}.p8")
+          with open(path, "w") as f:
+              f.write(d["value"])
+          os.chmod(path, 0o600)
+          print("signing key released from the vault for this run")
+          PY
+
+      - name: Archive unsigned for App Store distribution export
+        run: |
+          xcodebuild archive \
+            -project KVWorkspace.xcodeproj \
+            -scheme EOS \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/EOS.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+
+      - name: Export the IPA
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$PWD/build/EOS.xcarchive" \
+            -exportPath "$PWD/build/export" \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Upload to TestFlight
+        run: |
+          xcrun altool --upload-app \
+            --platform ios \
+            --file "$PWD/build/export/EOS.ipa" \
+            --api-key "$ASC_KEY_ID" \
+            --api-issuer "$ASC_ISSUER_ID"
+
+      - name: Destroy the released credential copy
+        if: always()
+        run: |
+          rm -f "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" /tmp/release.json
