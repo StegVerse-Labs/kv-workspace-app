@@ -10,6 +10,14 @@ The service record remains the state; this client does not create a new ledger.
 - `App/`: SwiftUI sources, Info.plist and asset catalogs.
 - `project.yml`: XcodeGen project specification for org.stegverse.kvworkspace.
 - `.github/workflows/testflight.yml`: macOS archive, export and TestFlight upload.
+- `EOSApp/` and `WorkspaceApp/`: native targets delivered by
+  `.github/workflows/testflight-eos.yml` and
+  `.github/workflows/testflight-workspace.yml`, respectively.
+- `WebApp/eos/`: EOS web source, compiled and packaged by
+  `.github/workflows/web-eos.yml` as `web-eos-build-<run_number>`. The artifact
+  includes a SHA-256 manifest and run metadata; runtime state remains on the host.
+- `WebApp/stegws/`: filed StegWS web source. Its build and delivery workflow
+  still require a deployment compatible with its server-side KV proxy.
 - [Current build handoff](docs/KV_WORKSPACE_APP_TESTFLIGHT_MIRROR_HANDOFF.md).
 
 The existing app record, bundle ID and App Store Connect API key are already

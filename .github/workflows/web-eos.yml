@@ -1,0 +1,38 @@
+name: Web EOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "WebApp/eos/**"
+      - ".github/workflows/web-eos.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile EOS modules
+        run: |
+          python -m py_compile \
+            WebApp/eos/run.py WebApp/eos/v2_surface.py \
+            WebApp/eos/query_surface.py WebApp/eos/definitions.py \
+            WebApp/eos/filing_gate.py
+      - name: Stage build
+        run: |
+          mkdir -p dist/eos
+          cp WebApp/eos/{run.py,v2_surface.py,query_surface.py,definitions.py,filing_gate.py,install.sh,buy_links.json,V2__DESIGN__01.md} dist/eos/
+          cd dist/eos
+          sha256sum run.py v2_surface.py query_surface.py definitions.py filing_gate.py install.sh buy_links.json V2__DESIGN__01.md > BUILD__SHA256.txt
+          printf 'run_number=%s\ncommit=%s\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > BUILD__RUN.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-eos-build-${{ github.run_number }}
+          path: dist/eos/
+          if-no-files-found: error
