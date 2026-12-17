@@ -5,6 +5,14 @@ The app reads standing from the member record, records receipted acts, asks EOS
 over that record, verifies projections and coordinates across member KVs.
 The service record remains the state; this client does not create a new ledger.
 
+## Face-sync rule
+
+For EOS, KV WorkSpace/MyKV, and StegWS, each product's web face and native
+shell are one surface: neither changes without the other. Future face changes
+must ship both faces together through the GitHub workflow on the same push to
+main. This is the required carriage; the existing workflows do not yet provide
+paired web deployment and native delivery.
+
 ## Build and delivery
 
 - `App/`: SwiftUI sources, Info.plist and asset catalogs.
