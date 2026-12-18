@@ -11,6 +11,7 @@ determination or named OPEN with its matter.
 import json
 import os
 import sys
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 HOME = "/home/hatch"
@@ -25,6 +26,15 @@ from eos_app import EOSApp           # noqa: E402
 
 sys.path.insert(0, f"{HOME}/workspace/anchor-service")
 import anchor_chain as ANCHOR        # noqa: E402
+ANCHOR_HTTP_DIR = os.environ.get(
+    "ANCHOR_HTTP_DIR",
+    str(Path(__file__).resolve().parents[2] / "anchor-chain" / "http"))
+if not os.path.isdir(ANCHOR_HTTP_DIR):
+    raise RuntimeError("ANCHOR_HTTP_DIR must point to the installed route module")
+sys.path.insert(0, ANCHOR_HTTP_DIR)
+from anchor_http import (READ_ROUTES, WRITE_ROUTES, content_length,
+                         host_routes as create_anchor_routes)  # noqa: E402
+ANCHOR_HTTP = create_anchor_routes(ANCHOR)
 
 sys.path.insert(0, f"{HOME}/workspace/eos-app")
 from query_surface import QuerySurface  # noqa: E402
@@ -1304,6 +1314,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _send_anchor(self, result):
+        code, body, *extra = result
+        ctype = extra[0] if extra else "application/json"
+        data = body if isinstance(body, bytes) else json.dumps(
+            body, separators=(",", ":")).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if code == 402:
+            self.send_header("WWW-Authenticate", "x402")
+        self.end_headers()
+        self.wfile.write(data)
+
     def _send_cors(self, code, body, ctype="application/json"):
         data = body if isinstance(body, bytes) else (
             body if isinstance(body, str) else json.dumps(
@@ -1448,22 +1473,8 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(200, fh.read(), "application/pdf")
             elif path == "/anchor":
                 self._send(200, anchor_face(), "text/html; charset=utf-8")
-            elif path == "/anchor/chain":
-                self._send(200, {"replay": ANCHOR.replay(),
-                                 "entries": ANCHOR._read_all()})
-            elif path == "/anchor/refusals":
-                self._send(200, {"replay": ANCHOR.replay_refusals(),
-                                 "entries": ANCHOR._read_refusals()})
-            elif path == "/anchor/refusals/replay":
-                self._send(200, {"replay": ANCHOR.replay_refusals()})
-            elif path == "/anchor/verify":
-                digest = ""
-                for pair in query.split("&"):
-                    if pair.startswith("digest="):
-                        digest = pair.split("=", 1)[1]
-                self._send(200, {"replay": ANCHOR.replay(),
-                                 "digest": digest,
-                                 "anchors": ANCHOR.lookup(digest)})
+            elif path in READ_ROUTES:
+                self._send_anchor(ANCHOR_HTTP.handle("GET", self.path))
             elif path == "/anchor/guide":
                 with open(f"{HOME}/workspace/anchor-service/"
                           "guide.html", "rb") as fh:
@@ -1581,6 +1592,23 @@ class Handler(BaseHTTPRequestHandler):
             self._send(500, {"error": type(exc).__name__})
 
     def do_POST(self):
+        path = self.path.partition("?")[0]
+        if path in WRITE_ROUTES:
+            length = content_length(self.headers)
+            if length is None:
+                self._send_anchor(ANCHOR_HTTP.reject_bad_length(
+                    self.headers, self.client_address[0]))
+                return
+            if length > ANCHOR_HTTP.max_body_bytes:
+                self.close_connection = True
+                self._send_anchor(ANCHOR_HTTP.reject_large(
+                    self.headers, self.client_address[0]))
+                return
+            body = self.rfile.read(length)
+            self._send_anchor(ANCHOR_HTTP.handle(
+                "POST", self.path, self.headers, body,
+                self.client_address[0]))
+            return
         try:
             length = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(length) or b"{}")
@@ -1685,19 +1713,6 @@ class Handler(BaseHTTPRequestHandler):
                                                "required"})
                     return
                 self._send(200, APP.act_through(act_id, kv_id, act))
-            elif self.path == "/anchor/issue":
-                fee_ref = body.get("fee_ref")
-                if not fee_ref and body.get("checkout_session"):
-                    # Payment-page return: the request carries the
-                    # Checkout Session reference; present it explicitly.
-                    fee_ref = "stripe:" + str(
-                        body["checkout_session"]).strip()
-                res = ANCHOR.issue(body.get("digest") or "",
-                                   body.get("label") or "",
-                                   body.get("payment_ref"),
-                                   fee_ref,
-                                   resolve_fee=bool(body.get("resolve_fee")))
-                self._send(200 if res.get("ok") else 400, res)
             elif self.path == "/media/play":
                 res = MEDIA.open_play(body.get("entry_id") or "",
                                       body.get("viewer_ref") or "",
