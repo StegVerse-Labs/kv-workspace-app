@@ -93,6 +93,36 @@ ZK_GOVERNING_RULE_NOTE = ('No dated rule artifact is named in this '
                           'loads or names. The absence is named per '
                           'CURE-2, not filled.')
 ZK_BACK_ABSENT = 'ABSENT_NO_REFERENT'
+
+# --- CURE-2 landing (2026-12-18) ---------------------------------------
+# The dated rule artifact now stands beside this writer:
+# RULE__ARTIFACT__ANCHOR__WRITER__01.md (identifier
+# ANCHOR__WRITER__RULE__01, dated 2026-12-18). The writer loads it at
+# import and verifies its SHA-256 against the pin below. Verified: new
+# entries name the artifact in governing_rule, superseding the
+# ABSENT_NAMED form above for entries from the adoption entry forward
+# (standing entries keep the form they were written under). Absent: the
+# ABSENT_NAMED form stands. Present but not matching the pin: the
+# writer fails closed at import and appends nothing - it does not
+# write under a rule it cannot verify.
+ZK_RULE_ARTIFACT_ID = 'ANCHOR__WRITER__RULE__01'
+ZK_RULE_ARTIFACT_SHA256 = ('626b4959a9f953dbe728a7c1c0ac73f8a42f3e9d5'
+                           'f4b18c8505e77c8144070a9')
+ZK_RULE_ARTIFACT_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    'RULE__ARTIFACT__ANCHOR__WRITER__01.md')
+if os.path.exists(ZK_RULE_ARTIFACT_PATH):
+    with open(ZK_RULE_ARTIFACT_PATH, 'rb') as _zk_f:
+        _zk_digest = hashlib.sha256(_zk_f.read()).hexdigest()
+    if _zk_digest != ZK_RULE_ARTIFACT_SHA256:
+        raise RuntimeError(
+            'CURE-2 rule artifact digest mismatch: writer fails closed')
+    ZK_GOVERNING_RULE = ZK_RULE_ARTIFACT_ID
+    ZK_GOVERNING_RULE_NOTE = (
+        'Dated rule artifact ANCHOR__WRITER__RULE__01 (2026-12-18) '
+        'governs this entry. The writer loads the artifact from its '
+        'own record and verifies its SHA-256 against its pin before '
+        'naming it, per CURE-2.')
 ZK_NOT_INDETERMINATE = 'NOT_INDETERMINATE'
 
 
