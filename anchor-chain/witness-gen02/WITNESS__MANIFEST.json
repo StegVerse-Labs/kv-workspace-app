@@ -1,0 +1,21 @@
+{
+  "chain_entries": 291,
+  "chain_head": "f6b6bd376e5f7c0a947c9c05520d772d46779b3ddaa0693e7502d4b46b092a41",
+  "files": {
+    "chain.jsonl": "3c809a1a1403597aca35ddbee24c3f398bcd6b1ac0e2dbc83ec357e1a8962e0c",
+    "refusals.jsonl": "474c71875079d136ddef568affc1810619d94b6b28e27c325440ec389d95ebce",
+    "verify_witness.py": "9042bdb5b0b337d7f0791a4d17d3163e89e2a13ceb6bbc9061b452db6d5c142b"
+  },
+  "generation": "GEN 02 (AC-13 cure generation, 2026-12-17)",
+  "note": "Supersedes GEN 01 for distribution (GEN 01 carried the refused values at refusals 17, 18, 26; its circulation was lane-facing only). Re-exported at the W-13 head, 2026-12-17: package composition across levels (SPEC__PACKAGE__COMPOSITION__01, carried in this package) is verified by verify_witness.py check 7. Verify: python3 verify_witness.py chain.jsonl refusals.jsonl - expect verdict MATCH with refusals_export REDACTED.",
+  "package": "StegVerse Anchor Chain witness package",
+  "redaction_form": "REJECTED_VALUE_WITHHELD with commitment = SHA-256 of the decoded value bytes; the live refusals chain is unchanged and stands under custody; redacted entry hashes stand as recorded",
+  "refusals_entries": 30,
+  "refusals_export": "REDACTED",
+  "refusals_head": "0f69cfaac964e8e76867cd10a888ceb4c636a9e6068ee710cff6e3032360005f",
+  "refusals_redacted": [
+    17,
+    18,
+    26
+  ]
+}
