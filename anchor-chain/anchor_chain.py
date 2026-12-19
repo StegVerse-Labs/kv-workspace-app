@@ -50,27 +50,54 @@ def _canon(o):
 def _entry_hash(seq, prev, payload):
     return hashlib.sha256(_canon({'seq': seq, 'prev': prev, 'payload': payload})).hexdigest()
 
-def _read_all():
-    if not os.path.exists(CHAIN):
+_TORN_TAILS = {}
+
+
+def _read_jsonl(path):
+    """Read a JSONL record with torn-tail tolerance (cure, 2026-12-19,
+    Part 7 Test 1 finding). A torn final line -- a crash mid-append
+    left a last line that is not newline-terminated and does not
+    parse -- is not an entry and never was one: it is excluded and
+    reported in _TORN_TAILS, never raised. A parse failure on any
+    earlier line, or on a newline-terminated last line, is interior
+    corruption and raises, exactly as before."""
+    if not os.path.exists(path):
+        _TORN_TAILS[path] = None
         return []
+    with open(path, 'rb') as f:
+        raw = f.read()
+    _TORN_TAILS[path] = None
+    if not raw:
+        return []
+    terminated = raw.endswith(b'\n')
+    body = [l for l in raw.split(b'\n') if l.strip()]
     out = []
-    with open(CHAIN) as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                out.append(json.loads(line))
+    for i, line in enumerate(body):
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            if i == len(body) - 1 and not terminated:
+                _TORN_TAILS[path] = {'bytes': len(line),
+                                     'after_entries': len(out)}
+                break
+            raise
     return out
+
+
+def _read_all():
+    return _read_jsonl(CHAIN)
 
 def replay():
     entries = _read_all()
+    torn = _TORN_TAILS.get(CHAIN)
     prev = 'GENESIS'
     for e in entries:
         if e.get('prev') != prev:
-            return {'verdict': 'NON_MATCH', 'problem': f"prev link broken at seq {e.get('seq')}", 'entries': len(entries)}
+            return {'verdict': 'NON_MATCH', 'problem': f"prev link broken at seq {e.get('seq')}", 'entries': len(entries), 'torn_tail': torn}
         if e.get('hash') != _entry_hash(e['seq'], e['prev'], e['payload']):
-            return {'verdict': 'NON_MATCH', 'problem': f"hash mismatch at seq {e.get('seq')}", 'entries': len(entries)}
+            return {'verdict': 'NON_MATCH', 'problem': f"hash mismatch at seq {e.get('seq')}", 'entries': len(entries), 'torn_tail': torn}
         prev = e['hash']
-    return {'verdict': 'MATCH', 'entries': len(entries), 'terminal_anchor': prev}
+    return {'verdict': 'MATCH', 'entries': len(entries), 'terminal_anchor': prev, 'torn_tail': torn}
 
 
 # --- W-6 ZK detail standard, prospective (2026-12-09) ---------------------
@@ -176,27 +203,20 @@ GAP_ATTRIBUTION = ('gap located by external examination \u2014 David Sheehan (Me
 
 
 def _read_refusals():
-    if not os.path.exists(REFUSALS):
-        return []
-    out = []
-    with open(REFUSALS) as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                out.append(json.loads(line))
-    return out
+    return _read_jsonl(REFUSALS)
 
 
 def replay_refusals():
     entries = _read_refusals()
+    torn = _TORN_TAILS.get(REFUSALS)
     prev = 'GENESIS'
     for e in entries:
         if e.get('prev') != prev:
-            return {'verdict': 'NON_MATCH', 'problem': f"prev link broken at refusal seq {e.get('seq')}", 'entries': len(entries)}
+            return {'verdict': 'NON_MATCH', 'problem': f"prev link broken at refusal seq {e.get('seq')}", 'entries': len(entries), 'torn_tail': torn}
         if e.get('hash') != _entry_hash(e['seq'], e['prev'], e['payload']):
-            return {'verdict': 'NON_MATCH', 'problem': f"hash mismatch at refusal seq {e.get('seq')}", 'entries': len(entries)}
+            return {'verdict': 'NON_MATCH', 'problem': f"hash mismatch at refusal seq {e.get('seq')}", 'entries': len(entries), 'torn_tail': torn}
         prev = e['hash']
-    return {'verdict': 'MATCH', 'entries': len(entries), 'terminal_anchor': prev}
+    return {'verdict': 'MATCH', 'entries': len(entries), 'terminal_anchor': prev, 'torn_tail': torn}
 
 
 
