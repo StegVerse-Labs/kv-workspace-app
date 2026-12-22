@@ -1,0 +1,24 @@
+:root { color-scheme: light dark; }
+body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0 16px 32px; }
+#topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #8884; flex-wrap: wrap; }
+#health-frame { font-size: 13px; border: 1px solid #8886; border-radius: 8px; padding: 6px 10px; }
+#brand { font-weight: 700; font-size: 18px; }
+button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid #8886; background: transparent; cursor: pointer; }
+input[type=text], textarea { width: 100%; font: inherit; padding: 8px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid #8886; background: transparent; box-sizing: border-box; }
+label { display: block; font-size: 14px; margin-top: 10px; }
+pre.copybox { white-space: pre-wrap; word-break: break-all; border: 1px solid #8886; border-radius: 8px; padding: 10px; font-size: 12px; }
+#adapter-panel { border: 1px solid #8886; border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+#adapter-json { white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+.contact-list { display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.contact { text-align: left; }
+.contact .state, .pfile .state { opacity: .7; font-size: 13px; }
+.msgs { display: flex; flex-direction: column; gap: 6px; margin: 16px 0; max-width: 720px; }
+.msg { border: 1px solid #8886; border-radius: 10px; padding: 8px 12px; max-width: 85%; }
+.msg.mine { align-self: flex-end; }
+.msg.theirs { align-self: flex-start; }
+.compose { display: flex; gap: 8px; max-width: 720px; }
+.compose input { flex: 1; margin: 0; }
+.projection { margin: 12px 0; }
+.pfile { margin: 6px 0; }
+.pbody pre { white-space: pre-wrap; border: 1px dashed #8886; border-radius: 8px; padding: 8px; }
+details { margin: 12px 0; max-width: 720px; }
