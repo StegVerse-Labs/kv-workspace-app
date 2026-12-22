@@ -1,0 +1,77 @@
+{
+  "task": "MESSAGING-VISITOR-ARRIVAL-001",
+  "goal": "STEGVERSE-WORKSPACE-ANY-DEVICE-KV-SURFACE-001",
+  "version": 1,
+  "entry": "node review.cjs --serve",
+  "instructions": "REVIEW.md",
+  "runtime": "index.html",
+  "inventory": "Every payload file. manifest.json itself is pinned externally in the handoff and filing record.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3513,
+      "sha256": "89c0ba15c277ee0cf129ef92b487257cad73d388152a7ca10bcb7a63f9d18a28",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "REVIEW.md",
+      "bytes": 1598,
+      "sha256": "2fecc1d5b5862e1c9808663fe87539f1175f89512ccd24fd89dcd1606da4515c",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1001,
+      "sha256": "3dd8b6459858c9651b9d1732d0b8f0ae52b1378de8ce564e9edaa356d873c082",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "review.cjs",
+      "bytes": 2256,
+      "sha256": "d2bfe05664b53476773d7822afd808c026ac3ecb743c24c39c65746f14ce33fe",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "dist/app.js",
+      "bytes": 10810,
+      "sha256": "34b03aa9c9bceae95095e161972bc4ac55d239412bcb6ae8aca34ffb61f51a62",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "dist/chain.js",
+      "bytes": 3865,
+      "sha256": "4f659f209b907a5e14dbde12ee8e29205f5f6e0bbcf79e01e23154dd4d9cb395",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "dist/messaging.js",
+      "bytes": 8231,
+      "sha256": "179dba2699af9d35858145ab32dff6ac1822cb68b0831f22f3b1784e49095d5a",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "dist/style.css",
+      "bytes": 1870,
+      "sha256": "d19da2a4425be2f3dd1142c447d470377095d16555ae3b45ce2354d0b8237b7c",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "tests/bootstrap.cjs",
+      "bytes": 160,
+      "sha256": "b970cedd4709882178150f04fc1e36c06cb76d8819ddd41b962e2a3ad8fb4e1f",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "tests/replay.cjs",
+      "bytes": 2862,
+      "sha256": "f3186f76f568d170f9513ca51054efcbf25838479b019b8a140eeb4c421a74b5",
+      "origin": "stegmessage build"
+    },
+    {
+      "path": "tests/independent.cjs",
+      "bytes": 2406,
+      "sha256": "2b06ba3e48abd3384e7121ed180842d357f59aa2fbf1bf2f5d77211f31f09d8b",
+      "origin": "stegmessage build"
+    }
+  ]
+}
