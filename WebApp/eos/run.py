@@ -245,6 +245,24 @@ def definition_public(did):
             "definition_id": did}
 
 
+def _eos_withhold_check(matter):
+    """The filing-status gate, injected into EOSApp so the
+    withholding binds inside ask() itself, not only at the
+    served doors (cure of the SDK direct-call bypass, applied
+    2026-12-20 at Rigel's direction). Same predicate as
+    QuerySurface._gate_withholds, read from the same register
+    of record at query time: a patent-review matter whose
+    bound patent does not stand FILED is withheld; a patent
+    matter the register cannot bind fails closed."""
+    if not matter["matter_id"].startswith("PATENT-REVIEW"):
+        return False
+    patent_id = GATE.patent_for_matter(matter["matter_id"])
+    if patent_id is not None and GATE.is_filed(patent_id):
+        return False
+    return True
+
+
+
 def node_probe(kv_id):
     """A StegWS node connection stands for a KV when the
     locations registry names a location for it and the KV's
@@ -278,7 +296,8 @@ if os.path.exists(_friends_file):
         PEOPLE.update(json.load(_fh))
 
 APP = EOSApp(APP_ROOT, Chamber(CHAMBER_ROOT, "Sandbox"),
-             vaults=VAULTS, node_probe=node_probe, people=PEOPLE)
+             vaults=VAULTS, node_probe=node_probe, people=PEOPLE,
+             withhold_check=_eos_withhold_check)
 QS = QuerySurface(APP, APP_ROOT)
 V2 = V2Surface(APP, APP_ROOT)
 
