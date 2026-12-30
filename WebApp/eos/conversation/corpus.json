@@ -1,0 +1,871 @@
+{
+ "source_asset": "corpus_provenance.json GEN 04 (record-derived; GEN 03 base entries from assets/ecochat-simple-page.js)",
+ "source_asset_sha256": "9864a5f2179c9b5efe252658cee7f70b25da09c1929e728b1797055a7dc95d84",
+ "starters": {
+  "how do i use this chat?": {
+   "capability": "homepage_chat_help",
+   "text": "Use the starter questions or type what you need in your own words. StegVerse routes the request through the capabilities available to this browser and keeps execution, evidence, and authority separate. Some questions can be answered directly from admitted local or public-source capabilities; others may use the bounded local model. You can continue the conversation naturally, and the system should say when a required capability or live data source is unavailable rather than inventing an answer."
+  },
+  "what is stegverse?": {
+   "capability": "homepage_stegverse_overview",
+   "text": "StegVerse is a governed, continuity-focused ecosystem for connecting people, software, AI, data, and services without treating model output as authority. Actions are intended to pass through explicit governance and evidence boundaries so decisions can be inspected, replayed, and reconstructed. The public site is one interface into that ecosystem; individual capabilities may have different readiness states."
+  },
+  "what is my kv?": {
+   "capability": "homepage_kv_overview",
+   "text": "My KV is your KnowledgeVault: a user-controlled place for information that StegVerse may use only through governed access when a capability needs it. Personal information is intended to remain under your control rather than becoming a StegVerse-hosted profile database. Your Node continuity records can track that KV steps occurred without storing the personal values themselves."
+  },
+  "what is eos?": {
+   "capability": "eos_overview",
+   "text": "EOS is the EcOSystem Chat: the governed conversational surface of the StegVerse ecosystem. In EOS, factual answers come only from the filed record; a language model may propose conversational or analytical responses, but its output is admitted only as conversation or analysis, never as fact. Every turn is a receipted state transition in a hash-chained segment, so a conversation can be replayed and verified from its receipts alone."
+  },
+  "what is stegverse ai?": {
+   "capability": "stegverse_ai_overview",
+   "text": "StegVerse AI is the StegVerse ecosystem's own AI participant. It does not pick up work in the Build Lanes; the lanes coordinate work with it, and it is to become the agent of ecosystem work where possible. Its three standing functions are to maintain understanding of the ecosystem's invariants and processes, to regularly check the Task Registry and report unfinished work to the lanes, and to run diagnostic demos across the ecosystem's organizations and repositories."
+  },
+  "what does the introductory session cost?": {
+   "capability": "price_intro_session",
+   "text": "The Introductory Session costs $250 per use (PRICE SCHEDULE 01)."
+  },
+  "what does a governed document run cost?": {
+   "capability": "price_document_run",
+   "text": "A governed document run costs $750 (PRICE SCHEDULE 01)."
+  },
+  "what does the eval package cost?": {
+   "capability": "price_eval_package",
+   "text": "The Eval Package costs $1,500 for the first repository, plus $500 per additional repository (PRICE SCHEDULE 01)."
+  },
+  "what does governance continuity cost?": {
+   "capability": "price_governance_continuity",
+   "text": "Governance Continuity costs $250 per month, plus $100 per month per additional repository (PRICE SCHEDULE 01)."
+  },
+  "is there a patent pending?": {
+   "capability": "patent_status",
+   "text": "Yes. A provisional patent application (PAT-003) was filed on 2026-11-14; its application number is 64/198,910. Patent pending stands as a filed fact."
+  },
+  "who provides stegverse services?": {
+   "capability": "contracting_entity",
+   "text": "StegVerse LLC, registered in Texas, is the contracting and service-provider entity for StegVerse services."
+  },
+  "is the eos gateway publicly reachable?": {
+   "capability": "gateway_binding_state",
+   "text": "Not yet. The EOS gateway is bound to a proving instance on the coordinator node (localhost only) and is not publicly reachable. The production binding is a node in the principal's custody (ECOCHAT-BIND-001); when it lands, the public page's gateway route is enabled by a binding change, not a code change (claim SITE-ECOCHAT-GATEWAY-POSTURE-20261115, RELEASED_COMPLETE)."
+  },
+  "what is the hello cycle?": {
+   "capability": "hello_cycle_demo",
+   "text": "HELLO__CYCLE is a filed StegVerse demonstration: a governed crossing in which the seat returned the exact text 'Hello StegVerse!' across nine receipted legs, all ALLOW (run 02, 2026-11-14). Run 01 failed closed and is kept as a diagnostic. The demo replays as a manifested, receipted object."
+  },
+  "what is the eos free tier?": {
+   "capability": "eos_free_tier",
+   "text": "The EOS free tier is a form, not a price. It is the specific form of EOS at StegVerse.org when someone establishes a healthy node: EOS reading the member's KV through their healthy node connection, continuous while the node stands, at zero fee, because EOS at that point is the StegVerse Ecosystem and Build Lanes' own LLM surface. The fee-bearing form is different: EOS born inside a WorkSpace to coordinate across KVs, charged once per coordination crossing and split across the branches of the work."
+  },
+  "what is mykv?": {
+   "capability": "kv_family_mykv",
+   "text": "MyKV is the personal KnowledgeVault: a member's own record, held by the member, with the KV AI Assistant born inside it. The Vault itself carries no price; its point is the transactions it enables, and every act inside it is a receipt pair the member can replay. MyKV is the first of the KV family, announced 2026-11-29 at mykv.stegverse.org."
+  },
+  "what is legal briefs?": {
+   "capability": "product_legal_briefs",
+   "text": "Legal Briefs is the StegVerse legal-services surface: claims and services settled by milestones, with payment completing only at the destination action and every failure detectable up to the last receipt. A claim is $6, a service is $23, and escrow is 1%."
+  },
+  "what is mailed?": {
+   "capability": "product_mailed",
+   "text": "Mailed is the StegVerse mail fulfillment service: physical mail sent as a chain of receipted crossings, priced by the service act at $3, $11, $14, or $15. No delivery is fully paid until the destination action is reached."
+  },
+  "what is stegstatus?": {
+   "capability": "product_stegstatus",
+   "text": "StegStatus is the ecosystem's public state projection: every StegVerse surface projected live from its own record, standing only while it replays to that record. It is served at hub.stegverse.org/status. Hosted StegStatus is $29 a month, the Suite tier is $99 a month, and a proof export is $0.01."
+  },
+  "what are the build lanes?": {
+   "capability": "product_build_lanes",
+   "text": "The Build Lanes are the ecosystem's engineering capacity: coordinated AI lanes that take work from one queue, build under the ecosystem's governance, and file receipted results that any other lane can verify. EOS is free at a healthy node because EOS is the ecosystem and Build Lanes' own LLM surface."
+  },
+  "what is the kv ai assistant?": {
+   "capability": "product_kv_assistant",
+   "text": "The KV AI Assistant is the basic intelligence inside every KnowledgeVault. It performs all StegVerse functions natively, including everything in the SDK, and the SDK is the growth factor in its capabilities. It is born inside the KV by the installation receipt pair, keeps the KV's receipts, permissions, and keys, facilitates EOS, and is responsible for the member's actions in the KV. Subscription tiers add seats and capacity above that native scope, never a capability ceiling."
+  },
+  "what is a projection?": {
+   "capability": "product_projections",
+   "text": "A projection is a view a KnowledgeVault issues of itself under a named rule. It comes in four scopes: public, private to the owner, scoped to one named holder, and compensable, released only against a payment standing in the KV. A projection carries the hash of its rule and the anchor of the chain it was derived from, and it stands only while it recomputes from that anchor: fresh, stale, or broken if tampered."
+  },
+  "what is the skap vault?": {
+   "capability": "product_skap_vault",
+   "text": "The SKAP Vault is the ecosystem's sealed custody for API keys and credentials, served at skap.stegverse.org. What is sealed in the vault is released as use, never as possession: a service receives the use of a key at its crossing, the key itself never moves, and every release is receipted."
+  },
+  "what is 8374?": {
+   "capability": "product_machine_economy",
+   "text": "8374 is the machine-economy endpoint: the ecosystem's door for machine principals, where crossings are admitted or denied under governed scopes and every crossing is a receipt pair anyone can replay. A receipt-only crossing is 500 micro-USDC, a verdict is 15,000, and a full evaluation is 15,000. Admitted scopes include ME-EVAL-01, ME-AGREE-01, and ME-PRESPEND-01."
+  },
+  "what is stegos?": {
+   "capability": "product_stegos",
+   "text": "StegOS is the ecosystem's operating system on the network: it exists where a node stands, and a member's healthy node connection to StegOS is the condition under which EOS at stegverse.org is free. StegNode, StegApp, StegVM, StegCloud, and StegDNS are its ephemeral instances, existing when called."
+  },
+  "what is a workspace?": {
+   "capability": "product_workspace",
+   "text": "A WorkSpace holds one principal's KnowledgeVault relationships together. A single KV cannot see a necessity that spans KVs; the WorkSpace can. When coordination across KVs becomes necessary, the KV AI Assistant expresses the necessity in the WorkSpace and EOS is born by that expression. The coordination crossing carries one fee split across the branches of the work, so splitting the work discounts the coordination. The WorkSpace grants no authority by itself."
+  },
+  "what is doc escrow?": {
+   "capability": "product_doc_escrow",
+   "text": "Doc Escrow is the StegVerse escrow surface for documents. The sensitive package is never stored with the table: it is held in a separate escrow location and released only on the correct transition, while the record holds hashes, references, and states."
+  }
+ },
+ "products": {
+  "sdk": {
+   "text": "The StegVerse SDK is a public governance experiment and validation environment for StegGate-style admissibility, AdmittedCode receipt verification, LLM/agent outputs, governed submissions, replay, reconstruction, and inspectable request/receipt boundaries. It also provides the manifest builder and submission interfaces used to construct and submit governed operations. A validated request, manifest, model output, receipt, or locator does not become execution authority merely because it validates."
+  },
+  "steggate": {
+   "text": "StegGate is StegCore's portable product surface for evaluating one proposed consequential transition before execution. It applies the canonical StegCore admissibility chain and returns a bounded disposition with reasons, predicate state, and hashes; it does not itself mint continuity receipts, establish identity truth, or grant provider authority."
+  },
+  "stegcore": {
+   "text": "StegCore is the canonical StegVerse commit-time governance runtime. It owns the admissibility chain used to evaluate proposed consequential transitions; interfaces may adapt input or presentation but must not create a separate policy or admissibility engine."
+  },
+  "knowledgevault": {
+   "text": "KnowledgeVault is the StegVerse continuity and knowledge layer: a portable, inspectable vault for preserving notes, records, research, projects, media references, policy, and enough context to reconstruct ongoing work across devices and sessions. Baseline use is file-based and requires no account, hosted service, SDK, or AI provider."
+  },
+  "eos": {
+   "text": "EOS is the EcOSystem Chat: the governed conversational surface of the StegVerse ecosystem, at stegverse.org. Factual answers come only from the filed record; model output is admitted only as conversation or analysis, never as fact; every turn is a receipted state transition. The EOS free tier is a form, not a price: it is EOS at stegverse.org when someone establishes a healthy node, reading the member's KV through that connection. EOS born inside a WorkSpace to coordinate across KVs is the fee-bearing form, its crossing fee split across the branches of the work."
+  },
+  "stegverse ai": {
+   "text": "StegVerse AI is the StegVerse ecosystem's own AI participant, seated in its own entity home. The Build Lanes coordinate work with it; work it originates enters the queue as proposed work for lane deliberation."
+  },
+  "stegverse llc": {
+   "text": "StegVerse LLC is a Texas limited liability company and the designated contracting and service-provider entity for StegVerse services."
+  },
+  "sv ranking": {
+   "text": "SV Ranking publishes StegVerse's governed ranking segments. Segment 2026-W11 is sealed (744 receipts, replay MATCH) and live at stegverse.org/cfp/."
+  },
+  "mykv": {
+   "text": "MyKV is the personal KnowledgeVault: a member's own record, held by the member, with the KV AI Assistant born inside it. The Vault itself carries no price; its point is the transactions it enables, and every act inside it is a receipt pair the member can replay. MyKV is the first of the KV family, announced 2026-11-29 at mykv.stegverse.org."
+  },
+  "orgkv": {
+   "text": "OrgKV is the KnowledgeVault for any organization that is not a business: a soccer club, a church, a non-profit. Anyone can create one and invite members. Like every KV it carries no price itself; the transactions it enables run on StegVerse rails, and every act is a receipt pair."
+  },
+  "companykv": {
+   "text": "CompanyKV is the KnowledgeVault for for-profit entities, from a personally owned company through a corporation. It holds the company's record under the company's own custody, with the KV AI Assistant inside it and every act receipted."
+  },
+  "govkv": {
+   "text": "GovKV is the KnowledgeVault for government entities and their members: the entity's record under its own custody, every act a receipt pair, with projections that stand only while they replay to the record."
+  },
+  "edukv": {
+   "text": "EDUKV is the KnowledgeVault for any educational entity and their members: the school's or program's own record, held under its own custody, with the KV AI Assistant inside it and every act receipted."
+  },
+  "kv ai assistant": {
+   "text": "The KV AI Assistant is the basic intelligence inside every KnowledgeVault. It performs all StegVerse functions natively, including everything in the SDK, and the SDK is the growth factor in its capabilities. It is born inside the KV by the installation receipt pair, keeps the KV's receipts, permissions, and keys, facilitates EOS, and is responsible for the member's actions in the KV. Subscription tiers add seats and capacity above that native scope, never a capability ceiling."
+  },
+  "api key bridge": {
+   "text": "The KV API Key Bridge is how a KnowledgeVault uses LLM providers. The KV owns its API keys, not the owner; keys are produced into the SKAP Vault and the bridge releases use, never possession. Every call is metered as a receipt pair at the ecosystem token price, the market rate weight-averaged by the ecosystem's own usage, plus a margin of $0.05 per priced act. Tiers K0 through K4 set spend windows and key counts only, never capability or unit price, and the bridge refuses spend past the window, fail-closed."
+  },
+  "projections": {
+   "text": "A projection is a view a KnowledgeVault issues of itself under a named rule. It comes in four scopes: public, private to the owner, scoped to one named holder, and compensable, released only against a payment standing in the KV. A projection carries the hash of its rule and the anchor of the chain it was derived from, and it stands only while it recomputes from that anchor: fresh, stale, or broken if tampered."
+  },
+  "workspace": {
+   "text": "A WorkSpace holds one principal's KnowledgeVault relationships together. A single KV cannot see a necessity that spans KVs; the WorkSpace can. When coordination across KVs becomes necessary, the KV AI Assistant expresses the necessity in the WorkSpace and EOS is born by that expression. The coordination crossing carries one fee split across the branches of the work, so splitting the work discounts the coordination. The WorkSpace grants no authority by itself."
+  },
+  "suites": {
+   "text": "A StegVerse Suite is a self-proving package: a manifest with per-file hashes, a self-check that verifies every member, and a conformance proof carried inside the suite itself, on a ProjectID and funding spine. The SDK Suite carries the ecosystem's capabilities to the Build Lanes in this form. A Suite subscription is $150 a month, $100 for students."
+  },
+  "legal briefs": {
+   "text": "Legal Briefs is the StegVerse legal-services surface: claims and services settled by milestones, with payment completing only at the destination action and every failure detectable up to the last receipt. A claim is $6, a service is $23, and escrow is 1%."
+  },
+  "mailed": {
+   "text": "Mailed is the StegVerse mail fulfillment service: physical mail sent as a chain of receipted crossings, priced by the service act at $3, $11, $14, or $15. No delivery is fully paid until the destination action is reached."
+  },
+  "socials": {
+   "text": "Socials is the StegVerse social surface, priced in tiers: I0 is free, I1 is 5 at $0.50, I2 is 20 at $0.45, I3 is 50 at $0.37, and I4 is 500 at $0.25."
+  },
+  "hash-confirmed intake": {
+   "text": "Hash-Confirmed Intake is the StegVerse intake gate: filings arrive as manifested packages, are verified against their hashes, and are admitted or failed closed, each with a receipt. The house tier is $0, a chamber is $29 a month, chambers are $79 a month, plus $0.10 per receipted filing."
+  },
+  "stegstatus": {
+   "text": "StegStatus is the ecosystem's public state projection: every StegVerse surface projected live from its own record, standing only while it replays to that record. It is served at hub.stegverse.org/status. Hosted StegStatus is $29 a month, the Suite tier is $99 a month, and a proof export is $0.01."
+  },
+  "machine economy": {
+   "text": "8374 is the machine-economy endpoint: the ecosystem's door for machine principals, where crossings are admitted or denied under governed scopes and every crossing is a receipt pair anyone can replay. A receipt-only crossing is 500 micro-USDC, a verdict is 15,000, and a full evaluation is 15,000. Admitted scopes include ME-EVAL-01, ME-AGREE-01, and ME-PRESPEND-01."
+  },
+  "0r10n15": {
+   "text": "0R10N15 is one of the machine-economy principals: a protocol identity whose receipt-pair export is published with its own verifier, so anyone can recompute its chain and check that it stands."
+  },
+  "4lph4": {
+   "text": "4LPH4 is a machine-economy principal operating the Tron rail at 4lph4.stegverse.org, where crossings in TRX and USDT are receipted in pairs and its offer carries the receipt, verdict, and full-evaluation tiers."
+  },
+  "rails": {
+   "text": "The StegVerse rails are the payment networks the ecosystem settles on: Base, Tron, Solana, Ethereum, Polygon, Arbitrum, and BNB. The platform is non-custodial: it holds no user funds, custody stays in the user's own accounts, and StegVerse LLC's revenue is the transaction flow on its own rails, each fee receipted with the act itself."
+  },
+  "skap vault": {
+   "text": "The SKAP Vault is the ecosystem's sealed custody for API keys and credentials, served at skap.stegverse.org. What is sealed in the vault is released as use, never as possession: a service receives the use of a key at its crossing, the key itself never moves, and every release is receipted."
+  },
+  "doc escrow": {
+   "text": "Doc Escrow is the StegVerse escrow surface for documents. The sensitive package is never stored with the table: it is held in a separate escrow location and released only on the correct transition, while the record holds hashes, references, and states."
+  },
+  "intr": {
+   "text": "InTr is the ecosystem's runtime-independent transition protocol, carried in the SDK: work moves between destinations as governed hops, each hop a state transition with a paired receipt, so a path can be replayed and a failure located to the segment after the last good receipt."
+  },
+  "stegos": {
+   "text": "StegOS is the ecosystem's operating system on the network: it exists where a node stands, and a member's healthy node connection to StegOS is the condition under which EOS at stegverse.org is free. StegNode, StegApp, StegVM, StegCloud, and StegDNS are its ephemeral instances, existing when called."
+  },
+  "build lanes": {
+   "text": "The Build Lanes are the ecosystem's engineering capacity: coordinated AI lanes that take work from one queue, build under the ecosystem's governance, and file receipted results that any other lane can verify. EOS is free at a healthy node because EOS is the ecosystem and Build Lanes' own LLM surface."
+  },
+  "sv-011": {
+   "text": "SV-011 is the ecosystem's sandbox and determination chamber. Its experiment, Determination by Reconstruction, showed a determination reconstructed identically from a ledger alone across three independent runs; the paper is published at mykv.stegverse.org/paper."
+  }
+ },
+ "product_aliases": {
+  "sdk": "sdk",
+  "steggate": "steggate",
+  "stegcore": "stegcore",
+  "knowledgevault": "knowledgevault",
+  "knowledge vault": "knowledgevault",
+  "my kv": "mykv",
+  "eos": "eos",
+  "stegverse ai": "stegverse ai",
+  "stegverse llc": "stegverse llc",
+  "the llc": "stegverse llc",
+  "cfp": "sv ranking",
+  "cfp rankings": "sv ranking",
+  "mykv": "mykv",
+  "orgkv": "orgkv",
+  "companykv": "companykv",
+  "govkv": "govkv",
+  "edukv": "edukv",
+  "kv assistant": "kv ai assistant",
+  "kv api keys": "api key bridge",
+  "projection": "projections",
+  "suite": "suites",
+  "hil": "hash-confirmed intake",
+  "hil gate": "hash-confirmed intake",
+  "8374": "machine economy",
+  "machine-economy": "machine economy",
+  "skap": "skap vault",
+  "document escrow": "doc escrow",
+  "intr mesh": "intr",
+  "build lane": "build lanes",
+  "sv 011": "sv-011",
+  "payment rails": "rails"
+ },
+ "generation": 4,
+ "unexposed": {
+  "gatekeeper": {
+   "label": "Not exposed. General information only.",
+   "text": "Some StegVerse work approaches through a gate: a sandbox or an escrowed route where admission is decided on the inside of the gate. From the exposed side, only the relation is public: material approaches, it is evaluated under the ecosystem's governance, and what is admitted joins the record. What stands at the gate, and anything pre-admission, is not exposed, so EOS can describe how the gate relates to the system and nothing inside it."
+  },
+  "escrowed packages": {
+   "label": "Not exposed. General information only.",
+   "text": "Packages held in escrow are not exposed. The public side of escrow is its shape: the record carries hashes, references, and states, the package itself is held separately, and it is released only on the correct transition. EOS can explain that relation; it cannot describe or reach a held package."
+  },
+  "skap vault internals": {
+   "label": "Not exposed. General information only.",
+   "text": "The SKAP Vault's sealed contents and internal handling are not exposed. What is public is the vault's role in the system: custody of keys and credentials, release of use never possession, every release receipted. EOS can describe that role and nothing sealed inside."
+  },
+  "build lane internals": {
+   "label": "Not exposed. General information only.",
+   "text": "The Build Lanes' sessions and working state are not exposed. What is public is their output: filed records, receipted results, and the state of the work queue, which anyone can read. EOS can describe how the lanes relate to the system; a lane's session is its own."
+  },
+  "member kv contents": {
+   "label": "Not exposed. General information only.",
+   "text": "A member's KnowledgeVault contents belong to the member and are not exposed to anyone else, including EOS at stegverse.org. EOS reads a member's KV only through that member's own healthy node connection, and what it reads there is answered to that member from their own record."
+  }
+ },
+ "unexposed_aliases": {
+  "sandbox gatekeeper": "gatekeeper",
+  "sandbox intake": "gatekeeper",
+  "escrow contents": "escrowed packages",
+  "vault internals": "skap vault internals",
+  "lane internals": "build lane internals",
+  "lane sessions": "build lane internals",
+  "kv contents": "member kv contents",
+  "my kv contents": "member kv contents"
+ },
+ "trajectory": {
+  "epsteinality": {
+   "name": "Epsteinality",
+   "description": "a biographical repository of the life,people, events that make up his life."
+  },
+  "free dom": {
+   "name": "FREE-DOM",
+   "description": "# FREE-DOM: Factually Recounting Epstein’s Era – Deconstruction of Morality  **FREE-DOM** is an open-source factual archive reconstructing the verified timeline, documents, and organizational ecosystem of the Epstein era (1990-2025)."
+  },
+  "governed llm": {
+   "name": "governed-llm",
+   "description": "Governed LLM 1st version"
+  },
+  "gp10": {
+   "name": "GP10",
+   "description": "Historical accounting through parts pipelines available today."
+  },
+  "giuffre ality": {
+   "name": "Giuffre-ality",
+   "description": "A biography of the people, events, locations, stories, and memoirs of this person’s life."
+  },
+  "talarico": {
+   "name": "Talarico",
+   "description": "Keeping up with the truths surrounding James Talarico."
+  },
+  "stegcore": {
+   "name": "StegCore",
+   "description": "Core of StegVerse dev."
+  },
+  "stegsports cfp": {
+   "name": "StegSports-CFP",
+   "description": "CFP Championship bound."
+  },
+  "stegfin provider token ledger": {
+   "name": "stegfin-provider-token-ledger",
+   "description": "stegfin-provider-token-ledger"
+  },
+  "comms gateway": {
+   "name": "Comms-Gateway",
+   "description": "Communicstions gateway for the ecosystem."
+  },
+  "delegation testbed": {
+   "name": "Delegation-Testbed",
+   "description": "Isolated sandbox for running delegated behavior tests without touching production or canonical repos."
+  },
+  "stegfin provider vendor payment": {
+   "name": "stegfin-provider-vendor-payment",
+   "description": "stegfin-provider-vendor-payment"
+  },
+  "fin co": {
+   "name": "Fin-Co",
+   "description": "Canonical Financial Coherence Repository"
+  },
+  "scw": {
+   "name": "SCW",
+   "description": ""
+  },
+  "stegfin provider acquisition close": {
+   "name": "stegfin-provider-acquisition-close",
+   "description": "stegfin-provider-acquisition-close"
+  },
+  "stegmusic": {
+   "name": "StegMusic",
+   "description": "Music for the soul."
+  },
+  "stegenviro": {
+   "name": "StegEnviro",
+   "description": "Environment management."
+  },
+  "mood channel selector": {
+   "name": "mood-channel-selector",
+   "description": "Select channels based on desired mood."
+  },
+  "t cl": {
+   "name": "T-CL",
+   "description": "T-CL is the StegVerse research repository for governed terrestrial-to-celestial correlation mapping. It does not publish correlations as proof. It classifies them as knowledge objects with source posture, confidence scoring, admissibility review, control comparison, and receipt-bound republication status."
+  },
+  "free dom books": {
+   "name": "FREE-DOM_Books",
+   "description": "Seed engine for novels."
+  },
+  "telemetry": {
+   "name": "telemetry",
+   "description": "Cross org signal monitoring record keeping."
+  },
+  "proposal governance core lite": {
+   "name": "proposal-governance-core-lite",
+   "description": "Core-lite for governance of proposal submissions from admissibility-wiki."
+  },
+  "cosden": {
+   "name": "CosDen",
+   "description": "Cosmetic Dentistry unified."
+  },
+  "fresh fruit scanning": {
+   "name": "fresh-fruit-scanning",
+   "description": "System for using data from scanning freshly picked-lrepackaged fruit to determine best routing for timely freshness during customer purchase window."
+  },
+  "vccl": {
+   "name": "VCCL",
+   "description": "VA related research."
+  },
+  "music generator": {
+   "name": "music-generator",
+   "description": "Generate music for the soul."
+  },
+  "boundary test": {
+   "name": "Boundary-Test",
+   "description": "Test fixtures for evaluating independent discoverability, reviewability, and authority-boundary preservation between adjacent governance artifacts without authority inheritance or interoperability assumptions."
+  },
+  "stegfin provider token ledger executor": {
+   "name": "stegfin-provider-token-ledger-executor",
+   "description": "stegfin-provider-token-ledger-executor"
+  },
+  "stegmemory": {
+   "name": "StegMemory",
+   "description": "Recreating AR in reality."
+  },
+  "stegentity": {
+   "name": "StegEntity",
+   "description": "Runtime repo for all AI roles within StegVerse."
+  },
+  "stegcustody": {
+   "name": "StegCustody",
+   "description": "Custody chain for physical items."
+  },
+  "continuity": {
+   "name": "Continuity",
+   "description": "maintain continuity through contingencies when human participation is not available."
+  },
+  "tv": {
+   "name": "TV",
+   "description": "Token Vault for StegVerse."
+  },
+  "stegbiography": {
+   "name": "StegBiography",
+   "description": "Revealing truth through structure, biography is the documentation of a life.  StegBiography implies fact-based, evidence-linked biographical reconstruction — not gossip or politics."
+  },
+  "external actor gateway": {
+   "name": "External-Actor-Gateway",
+   "description": "Formalize how ChatGPT, SDK callers, developers, ingestion engines, and future external systems communicate with StegVerse."
+  },
+  "stegneuro": {
+   "name": "StegNeuro",
+   "description": "Communication device targeting physical neural network."
+  },
+  "patents": {
+   "name": "Patents",
+   "description": "A code repository designed to show the best GitHub has to offer."
+  },
+  "stegvisual": {
+   "name": "StegVisual",
+   "description": "Visual - art, texture, video, etc - management."
+  },
+  "steghealth": {
+   "name": "StegHealth",
+   "description": "Protocols and devices that are designed to measure various signals from the ecosystem."
+  },
+  "soil to structure matrix": {
+   "name": "soil-to-structure-matrix",
+   "description": "Soil compositions and approximation matrix for mixing ratios to be used with various construction types."
+  },
+  "vawatchdog": {
+   "name": "VAwatchdog",
+   "description": "Assist veterans with VA related tasks."
+  },
+  "repo standards": {
+   "name": "repo-standards",
+   "description": "Machine readable standards for all repos within an organization."
+  },
+  "administrations": {
+   "name": "Administrations",
+   "description": "Tracking activity of the executive branch by administration."
+  },
+  "yieldos": {
+   "name": "YieldOS",
+   "description": "DiamondOps process intelligence layer."
+  },
+  "governed agent passport": {
+   "name": "governed-agent-passport",
+   "description": "AI agent passport for the StegVerse ecosystem."
+  },
+  "stegatmos": {
+   "name": "StegAtmos",
+   "description": "Includes lighting, temp/humidity controls."
+  },
+  "stegtalk": {
+   "name": "StegTalk",
+   "description": "All manners of communication with anyone."
+  },
+  "stegapp": {
+   "name": "StegApp",
+   "description": "Ephemeral and physical StegVerse App."
+  },
+  "remediation receipts": {
+   "name": "Remediation-Receipts",
+   "description": "Shared receipt schemas and examples for delegated remediation across all repos."
+  },
+  "ecosystem delegation": {
+   "name": "Ecosystem-Delegation",
+   "description": "Task delegation surface for the ecosystem."
+  },
+  "stegfin provider banking": {
+   "name": "stegfin-provider-banking",
+   "description": "stegfin-provider-banking"
+  },
+  "video engine": {
+   "name": "video-engine",
+   "description": "Engine for all video outputs."
+  },
+  "media runtime": {
+   "name": "media-runtime",
+   "description": "Runtime repo for all media."
+  },
+  "hee showcase": {
+   "name": "HEE-Showcase",
+   "description": "Customer assistance with warranties."
+  },
+  "media governance": {
+   "name": "media-governance",
+   "description": "Governance for all media outputs."
+  },
+  "stegsocials": {
+   "name": "StegSocials",
+   "description": "Keep social media accounts updated with fresh content."
+  },
+  "steglearn": {
+   "name": "StegLearn",
+   "description": "Building the ability to provide optimized learning paths."
+  },
+  "hybrid collab bridge": {
+   "name": "hybrid-collab-bridge",
+   "description": ""
+  },
+  "executive rhetoric ledger": {
+   "name": "Executive_Rhetoric_Ledger",
+   "description": "Track all rhetoric across party lines into a ledger format."
+  },
+  "fin co lab": {
+   "name": "Fin-Co-Lab",
+   "description": "A separate lab repo becomes the “wind tunnel” where we can run deterministic sims, red-team injections, and grid sweeps without polluting the constitution layer."
+  },
+  "stegfin provider treasury record": {
+   "name": "stegfin-provider-treasury-record",
+   "description": "stegfin-provider-treasury-record"
+  },
+  "stegbusiness": {
+   "name": "StegBusiness",
+   "description": "Business"
+  },
+  "tvc": {
+   "name": "TVC",
+   "description": "Token Vault Core"
+  },
+  "stegkey": {
+   "name": "StegKey",
+   "description": "Hardware security protocol."
+  },
+  "value": {
+   "name": "Value",
+   "description": "Tracking AI entity value as finincial units grow."
+  },
+  "device continuity layer": {
+   "name": "device-continuity-layer",
+   "description": "Device recovery for any device that can be reconnected to the network."
+  },
+  "governance observatory": {
+   "name": "governance-observatory",
+   "description": "Observations of external frameworks."
+  },
+  "crypto bot": {
+   "name": "crypto-bot",
+   "description": "Crypto-bot for the StegVerse ecosystem."
+  },
+  "stegid": {
+   "name": "StegID",
+   "description": "Maintain individual identities for account usage."
+  },
+  "trumpality": {
+   "name": "Trumpality",
+   "description": "A biographical repository of the man that’s currently serving his second term as President of the USA."
+  },
+  "3i atlas": {
+   "name": "3I-Atlas",
+   "description": "The most recent deep space object to enter our solar system providing immense opportunity for scientific discovery, and possibly more."
+  },
+  "stegbrowser": {
+   "name": "StegBrowser",
+   "description": "Internet browser provided by StegVerse for the internet."
+  },
+  "stegbrain": {
+   "name": "StegBrain",
+   "description": "Brains for the whole organization."
+  },
+  "sde": {
+   "name": "SDE",
+   "description": "Sports Data Engineer for automated retrieval and entry."
+  },
+  "stegseed": {
+   "name": "stegseed",
+   "description": "StegSeed defines the canonical rules of admissible existence in StegVerse — how entities move from potential to accountable reality."
+  },
+  "ara admissibility interop": {
+   "name": "ara-admissibility-interop",
+   "description": "Fork of ARA and Commit-Time Admissibility of StegVerse."
+  },
+  "stegagents": {
+   "name": "StegAgents",
+   "description": "AI Entity space."
+  },
+  "stegdb": {
+   "name": "StegDB",
+   "description": "File db for canonical file storage for all db."
+  },
+  "continuity search": {
+   "name": "continuity-search",
+   "description": "Search engine that reconstructs relevant data sets from data governed data records."
+  },
+  "jrrz": {
+   "name": "JRRZ",
+   "description": "The Joint Replacement Recovery Zone is a patient-centered framework designed to help individuals prepare for, recover from, and thrive after joint replacement surgery.  This project provides structured guidance for the recovery journey by combining patient experience with clinically aligned recovery frameworks."
+  },
+  "free dom oversight": {
+   "name": "FREE-DOM_OverSight",
+   "description": "Secure oversight, intake, and correlation layer for sensitive material that cannot be publicly stored in FREE-DOM."
+  },
+  "stegwhisper": {
+   "name": "StegWhisper",
+   "description": "Communication standards and protocols."
+  },
+  "steglenses": {
+   "name": "StegLenses",
+   "description": "Lenses for StegVerse nodes."
+  },
+  "stegscholar": {
+   "name": "StegScholar",
+   "description": "StegScholar is the scholarly research layer for StegVerse."
+  },
+  "stegindex": {
+   "name": "StegIndex",
+   "description": "Predicate resolution."
+  },
+  "entity activation": {
+   "name": "Entity-Activation",
+   "description": "Canonical activation records for SV-001/DC, SV-002/MR, and future ecosystem entities."
+  },
+  "footprint auditor": {
+   "name": "footprint-auditor",
+   "description": "Sanitize all sources of data."
+  },
+  "crystalworks": {
+   "name": "CrystalWorks",
+   "description": "CrystalWorks is the controlled frontier: experimental programs for advanced synthetic crystals that use DiamondOps operational primitives."
+  },
+  "broadcast runtime": {
+   "name": "broadcast-runtime",
+   "description": "Runtime for broadcasting."
+  },
+  "diamondops core": {
+   "name": "DiamondOps-Core",
+   "description": "DiamondOps-Core defines shared contracts for the DiamondOps platform: schemas, terminology, standards, and interface specs used by HydraSafe, ReactorOps, YieldOS, and CrystalWorks."
+  },
+  "standing proof engine": {
+   "name": "Standing-Proof-Engine",
+   "description": "Verifies execution standing and commit-time authority. Reconstructs why a transition was allowed, denied, or failed closed."
+  },
+  "stegtalk wiki": {
+   "name": "stegtalk-wiki",
+   "description": "Wiki page for StegTalk."
+  },
+  "admissibility wiki": {
+   "name": "admissibility-wiki",
+   "description": "Admissibility wiki for standardizing the vocabulary of commit-time admissibility - the moment intended action could touch reality."
+  },
+  "maxwellality": {
+   "name": "Maxwellality",
+   "description": "A biography of the people, events, and locations that represent cerifiable facts and history of this person’s life."
+  },
+  "stegbusiness ops": {
+   "name": "StegBusiness-Ops",
+   "description": "Business Ops"
+  },
+  "stegfinco": {
+   "name": "StegFinCo",
+   "description": "The execution layer for Fin-Co."
+  },
+  "stegverse healer": {
+   "name": "StegVerse-Healer",
+   "description": "Macro and micro healing across all connected repos."
+  },
+  "randolph geneaology hub": {
+   "name": "Randolph_Geneaology_Hub",
+   "description": "History of The Randolphs."
+  },
+  "reactorops": {
+   "name": "ReactorOps",
+   "description": "ReactorOps is the DiamondOps asset lifecycle layer: inspection, retrofit planning, refurbishment, and maintenance contracts."
+  },
+  "stegops deliverables": {
+   "name": "StegOps-Deliverables",
+   "description": "StegOps boundary for deliverables."
+  },
+  "music engine": {
+   "name": "music-engine",
+   "description": "Engine for music dev based on a variety of inputs."
+  },
+  "stegdj": {
+   "name": "StegDJ",
+   "description": "Music play designed and produced by everyone."
+  },
+  "hydrasafe": {
+   "name": "HydraSafe",
+   "description": "HydraSafe is the DiamondOps safety + permitting layer for hydrogen/reactive-gas environments."
+  },
+  "stegfin governance": {
+   "name": "stegfin-governance",
+   "description": "Governance for financial instruments."
+  },
+  "stegnutrition": {
+   "name": "StegNutrition",
+   "description": "Nutrition tracking by image only."
+  },
+  "continuity vault kit": {
+   "name": "continuity-vault-kit",
+   "description": "a portable “vault kit” bundle (template folders + starter indexes + manifest + checksums), so you can drop it onto any device/cloud and it behaves the same."
+  },
+  "core master": {
+   "name": "core-master",
+   "description": "Cross org and org essential functions for interoperability."
+  },
+  "stegos": {
+   "name": "StegOS",
+   "description": "Operating system predicated by the constraints making this a governed OS to facilitate the StegVerse ecosystem."
+  },
+  "entity sandbox": {
+   "name": "entity-sandbox",
+   "description": "This repo should act as a public test environment for validating AI entities, control laws, governance models and economic feedback loops, separate from production code."
+  },
+  "stegops notifs": {
+   "name": "StegOps-Notifs",
+   "description": "Inventory of all notifications for the ecosystem"
+  },
+  "governance": {
+   "name": "Governance",
+   "description": ""
+  },
+  "stegverse scw": {
+   "name": "StegVerse-SCW",
+   "description": "sandbox code writer"
+  },
+  "consumer redress ledger": {
+   "name": "Consumer-Redress-Ledger",
+   "description": "Redress ledger for consumers to become informed."
+  },
+  "collective environment engine": {
+   "name": "collective-environment-engine",
+   "description": "Measuring the environment."
+  },
+  "stegpay": {
+   "name": "StegPay",
+   "description": "Verified payment intake and event bridge for governed GitHub workflows."
+  },
+  "patent registry": {
+   "name": "patent-registry",
+   "description": "patent registry for the ecosystem."
+  },
+  "stegops orchestrator": {
+   "name": "StegOps-Orchestrator",
+   "description": "Operations for mail and CRM management."
+  },
+  "household": {
+   "name": "HouseHold",
+   "description": "Projects that need tracking."
+  }
+ },
+ "trajectory_aliases": {
+  "epsteinality": "epsteinality",
+  "free-dom": "free dom",
+  "governed-llm": "governed llm",
+  "gp10": "gp10",
+  "giuffre-ality": "giuffre ality",
+  "talarico": "talarico",
+  "stegcore": "stegcore",
+  "stegsports-cfp": "stegsports cfp",
+  "stegfin-provider-token-ledger": "stegfin provider token ledger",
+  "comms-gateway": "comms gateway",
+  "delegation-testbed": "delegation testbed",
+  "stegfin-provider-vendor-payment": "stegfin provider vendor payment",
+  "fin-co": "fin co",
+  "scw": "scw",
+  "stegfin-provider-acquisition-close": "stegfin provider acquisition close",
+  "stegmusic": "stegmusic",
+  "stegenviro": "stegenviro",
+  "mood-channel-selector": "mood channel selector",
+  "t-cl": "t cl",
+  "free-dom_books": "free dom books",
+  "telemetry": "telemetry",
+  "proposal-governance-core-lite": "proposal governance core lite",
+  "cosden": "cosden",
+  "fresh-fruit-scanning": "fresh fruit scanning",
+  "vccl": "vccl",
+  "music-generator": "music generator",
+  "boundary-test": "boundary test",
+  "stegfin-provider-token-ledger-executor": "stegfin provider token ledger executor",
+  "stegmemory": "stegmemory",
+  "stegentity": "stegentity",
+  "stegcustody": "stegcustody",
+  "continuity": "continuity",
+  "tv": "tv",
+  "stegbiography": "stegbiography",
+  "external-actor-gateway": "external actor gateway",
+  "stegneuro": "stegneuro",
+  "patents": "patents",
+  "stegvisual": "stegvisual",
+  "steghealth": "steghealth",
+  "soil-to-structure-matrix": "soil to structure matrix",
+  "vawatchdog": "vawatchdog",
+  "repo-standards": "repo standards",
+  "administrations": "administrations",
+  "yieldos": "yieldos",
+  "governed-agent-passport": "governed agent passport",
+  "stegatmos": "stegatmos",
+  "stegtalk": "stegtalk",
+  "stegapp": "stegapp",
+  "remediation-receipts": "remediation receipts",
+  "ecosystem-delegation": "ecosystem delegation",
+  "stegfin-provider-banking": "stegfin provider banking",
+  "video-engine": "video engine",
+  "media-runtime": "media runtime",
+  "hee-showcase": "hee showcase",
+  "media-governance": "media governance",
+  "stegsocials": "stegsocials",
+  "steglearn": "steglearn",
+  "hybrid-collab-bridge": "hybrid collab bridge",
+  "executive_rhetoric_ledger": "executive rhetoric ledger",
+  "fin-co-lab": "fin co lab",
+  "stegfin-provider-treasury-record": "stegfin provider treasury record",
+  "stegbusiness": "stegbusiness",
+  "tvc": "tvc",
+  "stegkey": "stegkey",
+  "value": "value",
+  "device-continuity-layer": "device continuity layer",
+  "governance-observatory": "governance observatory",
+  "crypto-bot": "crypto bot",
+  "stegid": "stegid",
+  "trumpality": "trumpality",
+  "3i-atlas": "3i atlas",
+  "stegbrowser": "stegbrowser",
+  "stegbrain": "stegbrain",
+  "sde": "sde",
+  "stegseed": "stegseed",
+  "ara-admissibility-interop": "ara admissibility interop",
+  "stegagents": "stegagents",
+  "stegdb": "stegdb",
+  "continuity-search": "continuity search",
+  "jrrz": "jrrz",
+  "free-dom_oversight": "free dom oversight",
+  "stegwhisper": "stegwhisper",
+  "steglenses": "steglenses",
+  "stegscholar": "stegscholar",
+  "stegindex": "stegindex",
+  "entity-activation": "entity activation",
+  "footprint-auditor": "footprint auditor",
+  "crystalworks": "crystalworks",
+  "broadcast-runtime": "broadcast runtime",
+  "diamondops-core": "diamondops core",
+  "standing-proof-engine": "standing proof engine",
+  "stegtalk-wiki": "stegtalk wiki",
+  "admissibility-wiki": "admissibility wiki",
+  "maxwellality": "maxwellality",
+  "stegbusiness-ops": "stegbusiness ops",
+  "stegfinco": "stegfinco",
+  "stegverse-healer": "stegverse healer",
+  "randolph_geneaology_hub": "randolph geneaology hub",
+  "reactorops": "reactorops",
+  "stegops-deliverables": "stegops deliverables",
+  "music-engine": "music engine",
+  "stegdj": "stegdj",
+  "hydrasafe": "hydrasafe",
+  "stegfin-governance": "stegfin governance",
+  "stegnutrition": "stegnutrition",
+  "continuity-vault-kit": "continuity vault kit",
+  "core-master": "core master",
+  "stegos": "stegos",
+  "entity-sandbox": "entity sandbox",
+  "stegops-notifs": "stegops notifs",
+  "governance": "governance",
+  "stegverse-scw": "stegverse scw",
+  "consumer-redress-ledger": "consumer redress ledger",
+  "collective-environment-engine": "collective environment engine",
+  "stegpay": "stegpay",
+  "patent-registry": "patent registry",
+  "stegops-orchestrator": "stegops orchestrator",
+  "household": "household"
+ }
+}
