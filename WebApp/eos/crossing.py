@@ -49,7 +49,8 @@ import time
 
 from query_surface import SegmentChain
 
-ID_RE = re.compile(r"^x-[0-9a-f]{32}$")
+ID_RE = re.compile(r"x-[0-9a-f]{32}")
+MAX_PROMPT_CHARS = 32000
 LOCAL_CLASSES = ("ECOSYSTEM_CONTAINED", "LOCAL_WEIGHT")
 HOSTED_CLASS = "HOSTED_LANE_REQUIRED"
 STATES = ("directed", "received", "working", "closed")
@@ -174,22 +175,27 @@ class Crossings:
     def __init__(self, directory):
         self.directory = directory
 
+    def _path(self, name):
+        base = os.path.realpath(self.directory)
+        path = os.path.normpath(os.path.join(base, name))
+        if not path.startswith(base + os.sep):
+            raise ValueError("a crossing path stays in its directory")
+        return path
+
     def _chain(self, crossing_id):
-        return SegmentChain(os.path.join(
-            self.directory, crossing_id + ".jsonl"))
+        return SegmentChain(self._path(crossing_id + ".jsonl"))
 
     @contextlib.contextmanager
     def _held(self, crossing_id):
         """Hold one crossing's chain across a read and its appends;
         the face and the CLI are separate processes."""
-        path = os.path.join(self.directory, crossing_id + ".lock")
-        with open(path, "a") as fh:
+        with open(self._path(crossing_id + ".lock"), "a") as fh:
             fcntl.flock(fh, fcntl.LOCK_EX)
             yield self._chain(crossing_id)
 
     def _missing(self, crossing_id):
         if (not isinstance(crossing_id, str)
-                or not ID_RE.match(crossing_id)
+                or not ID_RE.fullmatch(crossing_id)
                 or not os.path.exists(self._chain(crossing_id).path)):
             return {"ok": False, "failed_predicate":
                     "a crossing record stands under this id"}
@@ -199,7 +205,14 @@ class Crossings:
         if chain.replay()["verdict"] != "MATCH":
             return {"ok": False, "failed_predicate":
                     "the crossing record replays MATCH"}
-        return dict(_fold(chain._read_all()), ok=True)
+        view = _fold(chain._read_all())
+        # composed by whichever act or read first finds every part
+        # closed, so an interrupted return cannot strand the cycle
+        if view["window"]["complete"] and not view["response"]:
+            chain.append({"kind": "COMPOSED", "at": _now(),
+                          "rendering": _rendering(view)})
+            view = _fold(chain._read_all())
+        return dict(view, ok=True)
 
     def _refuse(self, chain, act, predicate, request):
         entry = chain.append({
@@ -210,6 +223,10 @@ class Crossings:
                                     "hash": entry["hash"]}}
 
     def enter(self, asker, prompt):
+        if len(prompt) + len(str(asker)) > MAX_PROMPT_CHARS:
+            return {"ok": False, "failed_predicate":
+                    f"the prompt and asker fit within "
+                    f"{MAX_PROMPT_CHARS} characters"}
         os.makedirs(self.directory, exist_ok=True)
         crossing_id = "x-" + os.urandom(16).hex()
         with self._held(crossing_id) as chain:
@@ -236,7 +253,7 @@ class Crossings:
             if not view["ok"]:
                 return view
             defect = determination_defect(det)
-            if view["determination"]:
+            if view["parts"]:
                 defect = "a crossing runs under one determination"
             elif not defect:
                 if threshold is None:
@@ -278,12 +295,7 @@ class Crossings:
             if defect:
                 return self._refuse(chain, act, defect, request)
             chain.append(dict(payload, at=_now(), part_id=part_id))
-            view = self._read(chain)
-            if view["window"]["complete"] and not view["response"]:
-                chain.append({"kind": "COMPOSED", "at": _now(),
-                              "rendering": _rendering(view)})
-                view = self._read(chain)
-            return view
+            return self._read(chain)
 
     def mark(self, crossing_id, part_id, state):
         def step(part):

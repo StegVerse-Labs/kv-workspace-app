@@ -73,6 +73,18 @@ def main():
         assert json.loads(out.stdout) == v
 
         assert not c.view("../" + cid)["ok"]
+        assert not c.view(cid + "\n")["ok"]
+        assert not c.enter("a", "p" * 32001)["ok"]
+
+        # an interrupted return still composes at the next read
+        cut = os.path.join(d, cid + ".jsonl")
+        with open(cut, encoding="utf-8") as fh:
+            lines = fh.readlines()
+        assert json.loads(lines[-1])["payload"]["kind"] == "COMPOSED"
+        with open(cut, "w", encoding="utf-8") as fh:
+            fh.writelines(lines[:-1])
+        v = c.view(cid)
+        assert v["response"]["complete"]
         path = os.path.join(d, cid + ".jsonl")
         with open(path, encoding="utf-8") as fh:
             text = fh.read()

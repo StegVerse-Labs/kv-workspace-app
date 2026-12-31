@@ -1820,8 +1820,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not prompt:
                     self._send(400, {"error": "prompt required"})
                     return
-                self._send(200, CROSSINGS.enter(
-                    body.get("asker", "guest"), prompt))
+                res = CROSSINGS.enter(
+                    body.get("asker", "guest"), prompt)
+                self._send(200 if res["ok"] else 400, res)
             elif self.path == "/crossing/answer-now":
                 res = CROSSINGS.answer_now(body.get("crossing_id"))
                 self._send(200 if res["ok"] else 400, res)
