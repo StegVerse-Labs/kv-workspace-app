@@ -41,6 +41,7 @@ from query_surface import QuerySurface  # noqa: E402
 import filing_gate as GATE            # noqa: E402
 import v2_surface                     # noqa: E402
 from v2_surface import V2Surface      # noqa: E402
+from crossing import Crossings        # noqa: E402
 
 sys.path.insert(0, f"{HOME}/workspace/media-poc")
 import media_chain as MEDIA          # noqa: E402
@@ -300,6 +301,7 @@ APP = EOSApp(APP_ROOT, Chamber(CHAMBER_ROOT, "Sandbox"),
              withhold_check=_eos_withhold_check)
 QS = QuerySurface(APP, APP_ROOT)
 V2 = V2Surface(APP, APP_ROOT)
+CROSSINGS = Crossings(os.path.join(APP_ROOT, "crossings"))
 
 
 def vault_face(asker, kv_id):
@@ -348,6 +350,16 @@ CONTRACT = {
                  "basis in the chrome, open matters and "
                  "refusals as first-class messages",
         "GET /health": "service health + chain verdicts",
+        "POST /crossing": "{asker, prompt} -> a new flow "
+                          "crossing record (EOS-COUPLING-001), "
+                          "awaiting its assessment determination",
+        "GET /crossing.json?id=<id>": "the crossing and its "
+                                      "response window, folded from "
+                                      "its record at query time",
+        "POST /crossing/answer-now": "{crossing_id} -> the returned "
+                                     "parts as they stand, labeled "
+                                     "incomplete and receipted; the "
+                                     "cycle stays open",
         "GET /api.json": "this contract",
         "GET /docket.json": "the chamber docket at query time "
                            "(public projection: unfiled patent "
@@ -790,10 +802,14 @@ footer{border-top:1px solid var(--line);padding:12px 16px 16px;
         Hive on</label>
       <span>Capability <input id="capability" value="answer"
         size="10"></span>
+      <label class="switch"><input type="checkbox" id="flow">
+        Flow crossing</label>
     </div>
     <p class="hint">Hive on: the query draws on the shared receipted
       history and joins it. Hive off: a fresh query, zero attribution
-      to history, receipted only on this surface's own segment chain.</p>
+      to history, receipted only on this surface's own segment chain.
+      Flow crossing: the prompt opens a crossing record that waits for
+      its assessment determination; Refresh reads the record.</p>
   </footer>
 </main>
 </div>
@@ -1279,6 +1295,111 @@ if (!['conversation','receipts','combined'].includes(savedMode))
   savedMode = 'conversation';
 setViewMode(savedMode);
 loadHistory();
+// Flow crossings: only ids are kept here; everything shown is read
+// from the crossing record when the reader asks for it.
+function crossingIds(){
+  try{ return JSON.parse(localStorage.getItem('eosCrossings')) || []; }
+  catch(e){ return []; }
+}
+async function crossingAct(box, url, body){
+  try{
+    const r = await fetch(url, body ? {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)} : undefined);
+    renderCrossing(box, await r.json());
+  }catch(err){
+    box.appendChild(el('div', null, 'The surface did not answer: ' + err));
+  }
+}
+function renderCrossing(box, v){
+  box.textContent = '';
+  if (!v.ok){
+    box.appendChild(el('div', null, v.failed_predicate || v.error || ''));
+    return;
+  }
+  const w = v.window;
+  box.appendChild(el('div','meta','Prompt: ' + v.prompt));
+  box.appendChild(el('strong', null,
+    (w.complete ? 'Complete' : 'Incomplete') + ' · integrity ' +
+    w.integrity_percent + '% · ' + w.closed + ' of ' + w.addressed +
+    ' closed'));
+  const bar = el('div');
+  bar.style.cssText = 'position:relative;height:8px;margin:6px 0;' +
+    'background:var(--line)';
+  const fill = el('div');
+  fill.style.cssText = 'height:100%;background:var(--det);width:' +
+    w.integrity_percent + '%';
+  bar.appendChild(fill);
+  if (w.addressed){
+    const mark = el('div');
+    mark.title = 'threshold';
+    mark.style.cssText = 'position:absolute;top:-3px;height:14px;' +
+      'width:2px;background:var(--ink);left:calc(' +
+      (100 * w.threshold / w.addressed) + '% - 2px)';
+    bar.appendChild(mark);
+    box.appendChild(bar);
+    box.appendChild(el('div', null, 'Threshold ' + w.threshold + ' of ' +
+      w.addressed + (w.threshold_reached ? ': reached' : ': not reached')));
+  }
+  v.parts.forEach(p => box.appendChild(el('div', null,
+    p.part_id + ' · ' + p.carrier + ' · ' + p.state)));
+  if (!w.complete) box.appendChild(el('div', null,
+    'Outstanding: ' + w.outstanding.join(', ')));
+  const out = v.response || v.answer_now;
+  if (out){
+    box.appendChild(el('strong', null, v.response ? 'Response' :
+      'Answer Now (incomplete, ' + out.integrity_percent + '%)'));
+    out.segments.forEach(s => {
+      box.appendChild(el('div', null, s.text));
+      const d = el('details','meta');
+      d.appendChild(el('summary', null,
+        s.part_id + ' · receipt ' + s.cite.seq));
+      d.appendChild(el('div', null, s.cite.hash));
+      box.appendChild(d);
+    });
+    if (out.absent.length) box.appendChild(el('div', null,
+      'Absent segments: ' + out.absent.join(', ')));
+  }
+  const receipts = el('div','rcpt');
+  receipts.appendChild(el('div','rcpt-h','Crossing record ' +
+    v.crossing_id));
+  v.receipts.forEach(r => receipts.appendChild(el('div', null,
+    r.seq + ' · ' + r.kind + ' · ' + r.hash)));
+  box.appendChild(receipts);
+  if (!w.complete){
+    const again = el('button','cbtn ghost','Refresh');
+    again.onclick = () => crossingAct(box,
+      '/crossing.json?id=' + v.crossing_id);
+    const now = el('button','cbtn','Answer Now');
+    now.onclick = () => crossingAct(box, '/crossing/answer-now',
+      {crossing_id: v.crossing_id});
+    box.appendChild(again); box.appendChild(now);
+  }
+}
+function crossingBox(){
+  const m = el('div','msg assistant'); const b = el('div','bubble');
+  m.appendChild(b); col.appendChild(m);
+  return b;
+}
+crossingIds().forEach(id =>
+  crossingAct(crossingBox(), '/crossing.json?id=' + id));
+async function enterCrossing(asker, prompt){
+  addUser(prompt, [['Asker', asker],
+    ['Asked', new Date().toLocaleString()]]);
+  const box = crossingBox();
+  try{
+    const r = await fetch('/crossing', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({asker: asker, prompt: prompt})});
+    const v = await r.json();
+    renderCrossing(box, v);
+    if (v.ok) localStorage.setItem('eosCrossings',
+      JSON.stringify(crossingIds().concat(v.crossing_id)));
+  }catch(err){
+    box.textContent = 'The surface did not answer: ' + err;
+  }
+  scroll();
+}
 document.getElementById('composer').onsubmit = async (e) => {
   e.preventDefault();
   const qbox = document.getElementById('q');
@@ -1286,6 +1407,11 @@ document.getElementById('composer').onsubmit = async (e) => {
   const asker = document.getElementById('asker').value || 'guest';
   const hive = document.getElementById('hive').checked;
   const capability = document.getElementById('capability').value || 'answer';
+  if (document.getElementById('flow').checked){
+    qbox.value = '';
+    await enterCrossing(asker, q);
+    return;
+  }
   addUser(q, [['Asker', asker], ['Asked', new Date().toLocaleString()],
     ['Hive', hive ? 'on' : 'off'], ['Capability', capability]]);
   qbox.value = '';
@@ -1393,6 +1519,11 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/query":
                 self._send(200, query_face(),
                            "text/html; charset=utf-8")
+            elif path == "/crossing.json":
+                from urllib.parse import parse_qs
+                res = CROSSINGS.view(
+                    parse_qs(query).get("id", [""])[0])
+                self._send(200 if res["ok"] else 404, res)
             elif path == "/lanes.json":
                 cap = "answer"
                 for pair in query.split("&"):
@@ -1684,6 +1815,17 @@ class Handler(BaseHTTPRequestHandler):
                                   question, result)
                 self._send(200 if result.get("ok") else 400,
                            result)
+            elif self.path == "/crossing":
+                prompt = (body.get("prompt") or "").strip()
+                if not prompt:
+                    self._send(400, {"error": "prompt required"})
+                    return
+                res = CROSSINGS.enter(
+                    body.get("asker", "guest"), prompt)
+                self._send(200 if res["ok"] else 400, res)
+            elif self.path == "/crossing/answer-now":
+                res = CROSSINGS.answer_now(body.get("crossing_id"))
+                self._send(200 if res["ok"] else 400, res)
             elif self.path == "/cards/select":
                 card_id = (body.get("card_id") or "").strip()
                 if not card_id:
